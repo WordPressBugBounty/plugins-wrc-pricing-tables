@@ -8,7 +8,7 @@
  * this file without proper understanding may lead to unexpected
  * behavior of the plugin. Make sure to proceed with caution.
  *
- * @package WRC Pricing Tables v2.7.1 - 11 June, 2026
+ * @package WRC Pricing Tables v2.8.0 - 24 December, 2026
  * @link https://www.realwebcare.com/
  */
 
@@ -69,12 +69,8 @@ if (!class_exists('WRCPT_Activation')) {
                             $packageOptions = explode(', ', $package_columns);
                         }
                     }
-                    if ($package_feature !== 'feature_not_exists') {
-                        // The feature exists
-                        $tfeat = count($package_feature) / 2;
-                    } else {
-                        $tfeat = 0;
-                    }
+                    $package_feature = is_array($package_feature) ? $package_feature : array();
+                    $tfeat = count($package_feature) / 2;
                     $feature_name = array();
                     for ($fn = 1; $fn <= $tfeat; $fn++) {
                         $feature_name['fitem' . $fn] = '';
@@ -101,6 +97,8 @@ if (!class_exists('WRCPT_Activation')) {
 
                     foreach ($packageOptions as $option) {
                         $package_values = get_option($option);
+                        $package_values = is_array($package_values) ? $package_values : array();
+                        $feature_values = array();
 
                         $package_column_details = array("pdisp" => '', "type" => '', "tdesc" => '', "tcolor" => '', "tbcolor" => '', "fbrow1" => '', "fbrow2" => '', "ftcolor" => '', "price" => '', "pcbig" => '', "cent" => '', "unit" => '', "plan" => '', "pdesc" => '', "btext" => '', "blink" => '', "btcolor" => '', "bthover" => '', "bcolor" => '', "bhover" => '', "rtext" => '', "rtcolor" => '', "rbcolor" => '');
 

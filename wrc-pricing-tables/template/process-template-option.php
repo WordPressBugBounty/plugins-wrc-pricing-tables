@@ -4,7 +4,7 @@
  * 
  * Handles AJAX actions for activating and setting up pricing table templates with default options.
  * 
- * @package WRC Pricing Tables v2.7.1 - 11 June, 2026
+ * @package WRC Pricing Tables v2.8.0 - 24 December, 2026
  * @link https://www.realwebcare.com/
  */
 if (!defined('ABSPATH')) {
@@ -21,10 +21,8 @@ if (!class_exists('WRCPT_Template_Options')) {
 		 */
 		public function __construct()
 		{
-			add_action( 'wp_ajax_nopriv_wrcpt_activate_template', array( $this, 'wrcpt_activate_template' ) );
 			add_action( 'wp_ajax_wrcpt_activate_template', array( $this, 'wrcpt_activate_template' ) );
 
-			add_action( 'wp_ajax_nopriv_wrcpt_setup_selected_template', array( $this, 'wrcpt_setup_selected_template' ) );
 			add_action( 'wp_ajax_wrcpt_setup_selected_template', array( $this, 'wrcpt_setup_selected_template' ) );
 		}
 
@@ -291,7 +289,9 @@ if (!class_exists('WRCPT_Template_Options')) {
 					$mergePackages = array_merge($package_details_top, $packageOptions_text, $featureValues_text);
 					add_option($optionName, $mergePackages);
 				}
+				wp_send_json_success();
 			}
+			wp_die();
 		}
 
 		/**
@@ -387,17 +387,25 @@ if (!class_exists('WRCPT_Template_Options')) {
 					$package_options = array( 'templ' => 'temp0', 'ftdir' => 'left', 'ttwidth' => '200px', 'bwidth' => '135px', 'bheight' => '42px', 'cscolor' => '#e3f2fd', 'cshcolor' => '#bbdefb' );
 					$package_details = array('tcolor'=>array('#FFFFFF','#FFFFFF','#FFFFFF','#FFFFFF'),'tbcolor'=>array('#1565C0','#0D47A1','#1976D2','#1E88E5'),'pcbig'=>array('#FFFFFF','#FFFFFF','#FFFFFF','#FFFFFF'),'fbrow1'=>array('#E3F2FD','#E3F2FD','#E3F2FD','#E3F2FD'),'fbrow2'=>array('#FFFFFF','#FFFFFF','#FFFFFF','#FFFFFF'),'ftcolor'=>array('#212121','#212121','#212121','#212121'),'btcolor'=>array('#FFFFFF','#FFFFFF','#FFFFFF','#FFFFFF'),'bthover'=>array('#0D47A1','#0D47A1','#0D47A1','#0D47A1'),'bcolor'=>array('#1976D2','#1976D2','#1976D2','#1976D2'),'bhover'=>array('#FFFFFF','#FFFFFF','#FFFFFF','#FFFFFF'),'rtcolor'=>array('#FFFFFF','#FFFFFF','#FFFFFF','#FFFFFF'),'rbcolor'=>array('#FF5722','#FF5722','#FF5722','#FF5722'));
 				}
+				$table_option = is_array($table_option) ? $table_option : array();
 				foreach ($packageOptions as $key => $option) {
-					$package_value = get_option($option);
+					$package_value      = get_option($option);
+					$package_value      = is_array($package_value) ? $package_value : array();
+					$packageValues_text = array();
 					foreach ($package_details as $pkey => $value) {
-						$packageValues_text[$pkey] = sanitize_text_field($value[$key]);
+						$val_count = is_array($value) ? count($value) : 0;
+						if ($val_count > 0) {
+							$packageValues_text[$pkey] = sanitize_text_field($value[$key % $val_count]);
+						}
 					}
 					$mergePackages = array_merge($package_value, $packageValues_text);
 					update_option($option, $mergePackages);
 				}
 				$mergeOptions = array_merge($table_option, $package_options);
 				update_option($option_name, $mergeOptions);
+				wp_send_json_success();
 			}
+			wp_die();
 		}
 	}
 }

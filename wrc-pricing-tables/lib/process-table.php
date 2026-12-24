@@ -6,7 +6,7 @@
  * It is responsible for displaying the list of tables, managing their settings, and providing
  * additional functionality such as announcements, instructions, and modal dialogs for user interactions.
  * 
- * @package WRC Pricing Tables v2.7.1 - 11 June, 2026
+ * @package WRC Pricing Tables v2.8.0 - 24 December, 2026
  * @link https://www.realwebcare.com/
  */
 
@@ -20,15 +20,11 @@ if (!class_exists('WRCPT_Process')) {
 
 		private static $instance;
 		private $get_functions;
-		private $get_sidebar;
 
 		public function __construct()
 		{
 			// Access the Functions
 			$this->get_functions = WRCPT_Init_Functions::get_instances();
-
-			// Access the Sidebar
-			$this->get_sidebar = WRCPT_Admin_Sidebar::get_instances();
 
 			$this->wrcpt_process_news_ticker();
 		}
@@ -49,6 +45,7 @@ if (!class_exists('WRCPT_Process')) {
 
 		/**
 		 * Renders the main "All Pricing Tables" admin screen.
+		 * (Legacy method name retained for backward compatibility.)
 		 * 
 		 * Displays the list of existing pricing tables, their shortcodes, template selector,
 		 * status (active/inactive), and action links (edit columns, edit features, preview, delete).
@@ -89,8 +86,13 @@ if (!class_exists('WRCPT_Process')) {
 			<div class="wrap">
 				<div id="add_new_table" class="postbox-container">
 					<h2 class="main-header"><?php esc_html_e('Pricing Tables', 'wrc-pricing-tables'); ?>
-						<a href="?page=wrcpt-template" id="new_table" class="add-new-h2"><?php esc_html_e('Add Template', 'wrc-pricing-tables'); ?></a>
-						<span id="wrcpt-loading-image"></span>
+						<a href="?page=wrcpt-template" id="new_table" class="add-new-h2 wrcpt-primary-cta">
+							<svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+								<line x1="10" y1="4" x2="10" y2="16" />
+								<line x1="4" y1="10" x2="16" y2="10" />
+							</svg>
+							<span><?php esc_html_e('Add Template', 'wrc-pricing-tables'); ?></span>
+						</a>
 					</h2>
 					<?php
 					/* Display Pricing Table Lists*/
@@ -101,14 +103,34 @@ if (!class_exists('WRCPT_Process')) {
 						$id_lists = explode(', ', $package_ids);
 						?>
 						<div class="table_list">
-							<ul class="subsubsub">
-								<li class="all">All <span class="count"><?php echo count($table_lists); ?></span></li>
-								<li class="publish">Active <span class="count"><?php echo esc_attr($active_lists); ?></span></li>
-								<li class="unpublish">Inactive <span class="count"><?php echo esc_attr($inactive_lists); ?></span></li>
-							</ul><br>
+							<div class="wrcpt-list-toolbar">
+								<div class="wrcpt-toolbar-left">
+									<ul class="subsubsub wrcpt-filter-tabs">
+										<li class="all is-current" data-filter="all"><button type="button" class="wrcpt-filter-btn"><?php esc_html_e('All', 'wrc-pricing-tables'); ?> <span class="count" id="wrcpt-count-all"><?php echo esc_html(count($table_lists)); ?></span></button></li>
+										<li class="publish" data-filter="active"><button type="button" class="wrcpt-filter-btn"><?php esc_html_e('Active', 'wrc-pricing-tables'); ?> <span class="count" id="wrcpt-count-active"><?php echo esc_html($active_lists); ?></span></button></li>
+										<li class="unpublish" data-filter="inactive"><button type="button" class="wrcpt-filter-btn"><?php esc_html_e('Inactive', 'wrc-pricing-tables'); ?> <span class="count" id="wrcpt-count-inactive"><?php echo esc_html($inactive_lists); ?></span></button></li>
+									</ul>
+									<label class="wrcpt-mobile-select-all" for="wrcpt-select-all-mobile">
+										<input type="checkbox" id="wrcpt-select-all-mobile" class="wrcpt-row-check-input" />
+										<span><?php esc_html_e('Select All', 'wrc-pricing-tables'); ?></span>
+									</label>
+								</div>
+								<div id="wrcpt-bulk-bar" class="wrcpt-bulk-bar" style="display:none;">
+									<span class="wrcpt-bulk-count-badge"><span id="wrcpt-selected-count">0</span> <?php esc_html_e('selected', 'wrc-pricing-tables'); ?></span>
+									<button type="button" id="wrcpt-bulk-clear" class="wrcpt-bulk-clear-btn"><?php esc_html_e('Clear', 'wrc-pricing-tables'); ?></button>
+									<button type="button" id="wrcpt-bulk-delete-btn" class="button wrcpt-bulk-delete-btn">
+										<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+											<polyline points="3 6 5 6 21 6" />
+											<path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+											<path d="M10 11v6M14 11v6M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
+										</svg>
+										<span class="wrcpt-bulk-delete-label"><?php esc_html_e('Delete Selected', 'wrc-pricing-tables'); ?></span>
+									</button>
+								</div>
+							</div>
 							<form id='wrcpt_edit_form' method="post" action="<?php echo esc_url(admin_url('admin-ajax.php')); ?>" enctype="multipart/form-data">
 								<input type="hidden" name="wrcpt_edit_process" value="editprocess" />
-								<table id="wrcpt_list" class="form-table">
+								<table id="wrcpt_list" class="form-table wrcpt-modern-table">
 									<div id="form-messages">
 										<button type="button" class="wrcpt_close">
 											<span aria-hidden="true"><a><i class="dashicons dashicons-dismiss blackcross"></i></a></span>
@@ -118,11 +140,15 @@ if (!class_exists('WRCPT_Process')) {
 									</div>
 									<thead>
 										<tr>
-											<th style="width:5%"><?php esc_html_e('ID', 'wrc-pricing-tables'); ?></th>
-											<th style="width:50%"><?php esc_html_e('Table Name', 'wrc-pricing-tables'); ?></th>
-											<th style="width:20%"><?php esc_html_e('Shortcode', 'wrc-pricing-tables'); ?></th>
-											<th style="width:15%"><?php esc_html_e('Template', 'wrc-pricing-tables'); ?></th>
-											<th style="width:10%"><?php esc_html_e('Visible', 'wrc-pricing-tables'); ?></th>
+											<th class="wrcpt-th-check" style="width:4%">
+												<input type="checkbox" id="wrcpt-select-all" class="wrcpt-row-check-input" aria-label="<?php esc_attr_e('Select all visible pricing tables', 'wrc-pricing-tables'); ?>" />
+											</th>
+											<th class="wrcpt-th-id" style="width:6%"><?php esc_html_e('ID', 'wrc-pricing-tables'); ?></th>
+											<th class="wrcpt-th-name" style="width:33%"><?php esc_html_e('Table Name', 'wrc-pricing-tables'); ?></th>
+											<th class="wrcpt-th-shortcode" style="width:24%"><?php esc_html_e('Shortcode', 'wrc-pricing-tables'); ?></th>
+											<th class="wrcpt-th-template" style="width:15%"><?php esc_html_e('Template', 'wrc-pricing-tables'); ?></th>
+											<th class="wrcpt-th-visible" style="width:10%"><?php esc_html_e('Visible', 'wrc-pricing-tables'); ?></th>
+											<th class="wrcpt-th-action" style="width:8%"><?php esc_html_e('Action', 'wrc-pricing-tables'); ?></th>
 										</tr>
 									</thead><?php
 									foreach ($table_lists as $key => $list) {
@@ -131,79 +157,131 @@ if (!class_exists('WRCPT_Process')) {
 										$package_lists = get_option($list);
 										$package_feature = get_option($list . '_feature');
 										$packageCombine = get_option($list . '_option');
-										$package_item = explode(', ', $package_lists);
+										$package_item = $package_lists ? explode(', ', $package_lists) : array();
 										$packageCount = count($package_item);
-										$packageID = $id_lists[$key];
+										$packageID = isset($id_lists[$key]) ? $id_lists[$key] : ($key + 1);
 										$tableId = $key + 1;
 										$t_templ = 'temp0';
 										if (isset($packageCombine['templ']) && $packageCombine['templ'] != '') {
 											$t_templ = sanitize_text_field($packageCombine['templ']);
 										}
-										if ($package_feature) {
-											if (get_option($list) && $packageCount > 0) {
-												$flag = 1; ?>
-												<tbody id="wrcpt_<?php echo esc_attr($list); ?>" class="table_todo">
-													<tr <?php if ($tableId % 2 == 0) {
-														echo 'class="alt"';
-													} ?>>
-														<td><?php echo esc_attr($tableId); ?></td>
-														<td class="table_name" id="<?php echo esc_attr($list); ?>">
-															<div><?php echo esc_html($list_item); ?></div>
-															<span id="edit_package" onclick="wrcpteditpackages(<?php echo esc_attr($packageCount); ?>, '<?php echo esc_attr($list); ?>')"><?php esc_html_e('Edit Columns', 'wrc-pricing-tables'); ?></span>
-															<span id="add_feature" onclick="wrcpteditfeature('<?php echo esc_attr($list); ?>')"><?php esc_html_e('Edit Features', 'wrc-pricing-tables'); ?></span>
-															<span id="view_package" onclick="wrcptviewpack(<?php echo esc_attr($packageID); ?>, '<?php echo esc_attr($list); ?>')"><?php esc_html_e('Preview', 'wrc-pricing-tables'); ?></span>
-															<span id="remTable" onclick="wrcptdeletetable('<?php echo esc_attr($list); ?>')"><?php esc_html_e('Delete', 'wrc-pricing-tables'); ?></span>
-														</td>
-														<td class="shortcode">
-															<div class="tooltip">
-																<input id="myInput-<?php echo esc_attr($tableId); ?>" type="text" name="wrc_shortcode" class="wrc_shortcode" value="<?php echo esc_html('[wrc-pricing-table id="' . $packageID . '"]'); ?>" onclick="myFunction(<?php echo esc_attr($tableId); ?>)" onmouseout="outFunc()">
-																<span class="tooltiptext" id="myTooltip-<?php echo esc_attr($tableId); ?>"><?php esc_html_e('Click to Copy Shortcode!', 'wrc-pricing-tables'); ?></span>
-															</div>
-														</td>
-														<td>
-															<div class="temp_choice">
-																<select name="wrcpt-template" class="wrcpt-template" id="wrcpt-template" onChange="wrcpttemplate('<?php echo esc_attr($list); ?>', this.options[this.selectedIndex].value)">
-																	<?php
-																	foreach ($templates as $value => $label): ?>
-																		<option value="<?php echo esc_attr($value); ?>" <?php selected($t_templ, $value); ?>>
-																			<?php echo esc_html_e($label, 'wrc-pricing-tables'); ?>
-																		</option><?php
-																	endforeach;
-																	?>
-																</select>
-															</div>
-														</td>
-														<td class="wrc-status">
-															<?php
-															if (isset($packageCombine['enable']) && $packageCombine['enable'] == 'yes') { ?>
-																<span class="status active"><?php esc_html_e('Active', 'wrc-pricing-tables'); ?></span><?php
-															} else { ?>
-																<span class="status inactive"><?php esc_html_e('Inactive', 'wrc-pricing-tables'); ?></span><?php
-															}
-															?>
-														</td>
-													</tr>
-												</tbody><?php
-											}
+										$is_enabled = (isset($packageCombine['enable']) && $packageCombine['enable'] === 'yes');
+										$row_status = $is_enabled ? 'active' : 'inactive';
+										if ($package_feature && get_option($list) && $packageCount > 0) {
+											$flag = 1; ?>
+											<tbody id="wrcpt_<?php echo esc_attr($list); ?>" class="table_todo" data-status="<?php echo esc_attr($row_status); ?>">
+												<tr <?php if ($tableId % 2 == 0) { echo 'class="alt"'; } ?>>
+													<td class="wrcpt-td-check">
+														<input type="checkbox" class="wrcpt-row-checkbox wrcpt-row-check-input" value="<?php echo esc_attr($list); ?>" aria-label="<?php echo esc_attr(sprintf(__('Select %s', 'wrc-pricing-tables'), $list_item)); ?>" />
+													</td>
+													<td class="wrcpt-td-id"><span class="wrcpt-id-badge"><?php echo esc_html($tableId); ?></span></td>
+													<td class="table_name" id="<?php echo esc_attr($list); ?>">
+														<div class="wrcpt-table-title-wrap">
+															<span class="wrcpt-table-title"><?php echo esc_html($list_item); ?></span>
+															<span class="wrcpt-table-meta">
+																<?php
+																/* translators: %d: Number of columns in the pricing table */
+																printf(esc_html(_n('%d column', '%d columns', $packageCount, 'wrc-pricing-tables')), absint($packageCount));
+																?>
+															</span>
+														</div>
+													</td>
+													<td class="shortcode">
+														<div class="tooltip wrcpt-shortcode-pill" onclick="myFunction(<?php echo esc_attr($tableId); ?>)" onmouseout="outFunc(<?php echo esc_attr($tableId); ?>)">
+															<input id="myInput-<?php echo esc_attr($tableId); ?>" type="text" name="wrc_shortcode" class="wrc_shortcode" readonly="readonly" value="<?php echo esc_attr('[wrc-pricing-table id="' . $packageID . '"]'); ?>" aria-label="<?php esc_attr_e('Shortcode', 'wrc-pricing-tables'); ?>">
+															<span class="wrcpt-copy-icon" aria-hidden="true">
+																<span class="dashicons dashicons-clipboard"></span>
+															</span>
+															<span class="tooltiptext" id="myTooltip-<?php echo esc_attr($tableId); ?>"><?php esc_html_e('Click to Copy Shortcode!', 'wrc-pricing-tables'); ?></span>
+														</div>
+													</td>
+													<td class="wrcpt-td-template">
+														<div class="temp_choice">
+															<select name="wrcpt-template" class="wrcpt-template" aria-label="<?php esc_attr_e('Select Template', 'wrc-pricing-tables'); ?>" onChange="wrcpttemplate('<?php echo esc_attr($list); ?>', this.options[this.selectedIndex].value)">
+																<?php foreach ($templates as $value => $label) : ?>
+																	<option value="<?php echo esc_attr($value); ?>" <?php selected($t_templ, $value); ?>>
+																		<?php echo esc_html($label); ?>
+																	</option>
+																<?php endforeach; ?>
+															</select>
+														</div>
+													</td>
+													<td class="wrc-status">
+														<label class="wrcpt-switch" title="<?php echo esc_attr($is_enabled ? __('Active — Click to hide', 'wrc-pricing-tables') : __('Inactive — Click to enable', 'wrc-pricing-tables')); ?>">
+															<input
+																type="checkbox"
+																class="wrcpt-visibility-toggle"
+																role="switch"
+																data-table="<?php echo esc_attr($list); ?>"
+																aria-label="<?php echo esc_attr(sprintf(__('Toggle visibility for %s', 'wrc-pricing-tables'), $list_item)); ?>"
+																<?php checked($is_enabled); ?>
+															/>
+															<span class="wrcpt-switch-slider" aria-hidden="true"></span>
+														</label>
+													</td>
+													<td class="wrcpt-td-action">
+														<button
+															type="button"
+															class="wrcpt-action-kebab"
+															aria-haspopup="menu"
+															aria-expanded="false"
+															aria-label="<?php echo esc_attr(sprintf(__('Actions for %s', 'wrc-pricing-tables'), $list_item)); ?>"
+															data-table="<?php echo esc_attr($list); ?>"
+															data-pcount="<?php echo esc_attr($packageCount); ?>"
+															data-packid="<?php echo esc_attr($packageID); ?>"
+															data-ready="1"
+														>
+															<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false">
+																<circle cx="10" cy="4" r="1.75" fill="currentColor" />
+																<circle cx="10" cy="10" r="1.75" fill="currentColor" />
+																<circle cx="10" cy="16" r="1.75" fill="currentColor" />
+															</svg>
+														</button>
+													</td>
+												</tr>
+											</tbody><?php
 										} else {
 											$flag = 0; ?>
-											<tbody id="wrcpt_<?php echo esc_attr($list); ?>">
-												<tr <?php if ($tableId % 2 == 0) {
-													echo 'class="alt"';
-												} ?>>
-													<td><?php echo esc_attr($tableId); ?></td>
+											<tbody id="wrcpt_<?php echo esc_attr($list); ?>" class="table_todo" data-status="inactive">
+												<tr <?php if ($tableId % 2 == 0) { echo 'class="alt"'; } ?>>
+													<td class="wrcpt-td-check">
+														<input type="checkbox" class="wrcpt-row-checkbox wrcpt-row-check-input" value="<?php echo esc_attr($list); ?>" aria-label="<?php echo esc_attr(sprintf(__('Select %s', 'wrc-pricing-tables'), $list_item)); ?>" />
+													</td>
+													<td class="wrcpt-td-id"><span class="wrcpt-id-badge"><?php echo esc_html($tableId); ?></span></td>
 													<td class="table_name" id="<?php echo esc_attr($list); ?>">
-														<div onclick="wrcpteditpackages('<?php echo esc_attr($list); ?>')">
-															<?php echo esc_html($list_item); ?>
+														<div class="wrcpt-table-title-wrap">
+															<span class="wrcpt-table-title"><?php echo esc_html($list_item); ?></span>
+															<span class="wrcpt-table-meta is-draft"><?php esc_html_e('Setup required', 'wrc-pricing-tables'); ?></span>
 														</div>
-														<span id="add_feature" onclick="wrcpteditfeature('<?php echo esc_attr($list); ?>')"><?php esc_html_e('Add Features', 'wrc-pricing-tables'); ?></span>
-														<span id="remTable" onclick="wrcptdeletetable('<?php echo esc_attr($list); ?>')"><?php esc_html_e('Delete', 'wrc-pricing-tables'); ?></span>
 													</td>
 													<td class="wrcpt_notice">
-														<span><?php esc_html_e('Mouseover on the table name in the left and clicked on <strong>Add Feature</strong> link. To get started you have to add some pricing features first. After that, you will be able to add pricing columns. After adding pricing columns you will get the <strong>SHORTCODE</strong> here.', 'wrc-pricing-tables'); ?></span>
+														<span><?php echo wp_kses(__('Open the <strong>Action (⋮)</strong> menu on the right and click <strong>Add Features</strong> first, then configure your columns to generate the <strong>SHORTCODE</strong>.', 'wrc-pricing-tables'), array('strong' => array())); ?></span>
 													</td>
-													<td><?php esc_html_e('Not Ready!', 'wrc-pricing-tables'); ?></td>
-													<td><span class="status inactive"><?php esc_html_e('Inactive', 'wrc-pricing-tables'); ?></span>
+													<td class="wrcpt-td-template"><span class="wrcpt-not-ready-badge"><?php esc_html_e('Not Ready', 'wrc-pricing-tables'); ?></span></td>
+													<td class="wrc-status">
+														<label class="wrcpt-switch is-disabled" title="<?php esc_attr_e('Add features and columns first', 'wrc-pricing-tables'); ?>">
+															<input type="checkbox" disabled="disabled" aria-label="<?php esc_attr_e('Inactive', 'wrc-pricing-tables'); ?>" />
+															<span class="wrcpt-switch-slider" aria-hidden="true"></span>
+														</label>
+													</td>
+													<td class="wrcpt-td-action">
+														<button
+															type="button"
+															class="wrcpt-action-kebab"
+															aria-haspopup="menu"
+															aria-expanded="false"
+															aria-label="<?php echo esc_attr(sprintf(__('Actions for %s', 'wrc-pricing-tables'), $list_item)); ?>"
+															data-table="<?php echo esc_attr($list); ?>"
+															data-pcount="0"
+															data-packid="<?php echo esc_attr($packageID); ?>"
+															data-ready="0"
+														>
+															<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false">
+																<circle cx="10" cy="4" r="1.75" fill="currentColor" />
+																<circle cx="10" cy="10" r="1.75" fill="currentColor" />
+																<circle cx="10" cy="16" r="1.75" fill="currentColor" />
+															</svg>
+														</button>
 													</td>
 												</tr>
 											</tbody><?php
@@ -211,21 +289,30 @@ if (!class_exists('WRCPT_Process')) {
 									} ?>
 								</table>
 								<?php if ($package_table && $flag == 1) { ?>
-									<input type="button" id="reset-shortcode" name="reset_shortcode" class="button-primary" onclick="wrcptresetshortcode()" value="<?php esc_html_e('Regenerate Shortcode', 'wrc-pricing-tables'); ?>" />
+									<button type="button" id="reset-shortcode" name="reset_shortcode" class="button button-secondary wrcpt-utility-btn" onclick="wrcptresetshortcode()">
+										<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+											<polyline points="23 4 23 10 17 10" />
+											<polyline points="1 20 1 14 7 14" />
+											<path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" />
+										</svg>
+										<span><?php esc_html_e('Regenerate Shortcode', 'wrc-pricing-tables'); ?></span>
+									</button>
 								<?php } ?>
 							</form>
 							<?php if ($package_table && $flag == 1) { ?>
 								<form id="wrcpt_optimize_form" method="post" action="">
 									<input type="hidden" name="wrcpt_optimize" value="1">
-									<input type="button" id="wrcpt_optimize" class="button-secondary float-right" onclick="wrcptoptimizetables()" value="<?php esc_html_e('Optimize Pricing Tables', 'wrc-pricing-tables'); ?>">
+									<button type="button" id="wrcpt_optimize" class="button button-secondary wrcpt-utility-btn float-right" onclick="wrcptoptimizetables()">
+										<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+											<path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" />
+										</svg>
+										<span><?php esc_html_e('Optimize Pricing Tables', 'wrc-pricing-tables'); ?></span>
+									</button>
 								</form>
 							<?php } ?>
 							<?php
-							if (isset($_POST['wrcpt_optimize'])) {
-								$pcount = $this->get_functions->wrcpt_remove_unuseful_package_options();
-							}
 							$upcount = $this->get_functions->wrcpt_count_unuseful_package_options();
-							if ($upcount > 0 && !isset($pcount)) {
+							if ($upcount > 0) {
 								/* translators: %d: Number of unnecessary package options that were created */
 								echo '<div id="message" class="notice-warning notice">' . wp_kses_post(sprintf(__('<strong>Alert!</strong> %d unnecessary package options have been created unintentionally! Click on <strong>Optimize Pricing Tables</strong> button to clear.', 'wrc-pricing-tables'), esc_attr($upcount))) . '</div>';
 							}
@@ -265,13 +352,14 @@ if (!class_exists('WRCPT_Process')) {
 				// Modal
 				$this->wrcpt_modal_message();
 
-				if ($package_table && $flag == 1) {
-					// Announcement
-					$this->wrcpt_optimize_table();
-
-					// Instruction
-					$this->wrcpt_instructions();
-				} ?>
+				if ($package_table && $flag == 1) { ?>
+					<div id="wrcpt-list-footer" class="wrcpt-list-footer">
+						<?php
+						$this->wrcpt_quick_display_guide();
+						$this->wrcpt_pro_upsell_banner();
+						?>
+					</div>
+				<?php } ?>
 			</div>
 			<?php
 		}
@@ -283,58 +371,116 @@ if (!class_exists('WRCPT_Process')) {
 		 */
 		public function wrcpt_modal_message() {
 			?>
-			<div id="wrcpt-confirm-modal" class="wrcpt-modal shrink-out" style="display:none;">
+			<div id="wrcpt-modal" class="wrcpt-modal" role="status" aria-live="polite" style="display:none;">
 				<div class="wrcpt-modal-content">
-					<p><?php esc_html_e('Are you sure you want this?', 'wrc-pricing-tables'); ?></p>
-					<button id="wrcpt-confirm-yes" class="wrcpt-btn-confirm"><?php esc_html_e('Yes', 'wrc-pricing-tables'); ?></button>
-					<button id="wrcpt-confirm-no" class="wrcpt-btn-cancel"><?php esc_html_e('No', 'wrc-pricing-tables'); ?></button>
-				</div>
-			</div>
-			<div id="wrcpt-modal" class="wrcpt-modal" style="display:none;">
-				<div class="wrcpt-modal-content">
-					<p><?php esc_html_e('The changes are being updated. Please wait...', 'wrc-pricing-tables'); ?></p>
-					<img src="<?php echo esc_url(plugins_url('../images/ajax-loader.gif', __FILE__)); ?>" alt="Loading" />
+					<div class="wrcpt-status-indicator is-loading"><span class="wrcpt-status-spinner" aria-hidden="true"></span></div>
+					<p class="wrcpt-status-text"><?php esc_html_e('The changes are being updated. Please wait...', 'wrc-pricing-tables'); ?></p>
 				</div>
 			</div>
 			<?php
 		}
 
 		/**
-		 * Outputs the "Optimize Pricing Tables" informational sidebar block on the admin screen.
-		 * 
-		 * Explains the purpose of the optimization tool, links to the help page/video,
-		 * and includes a rating request.
-		 * 
+		 * Outputs the "Quick Display Guide" card below the Pricing Tables list.
+		 *
 		 * @return void
 		 */
-		public function wrcpt_optimize_table() {
+		public function wrcpt_quick_display_guide(): void {
 			?>
-			<div id="wrcpt-narration" class="postbox-container code">
-				<div id="wrcptusage-premium" class="wrcptusage-sidebar">
-					<div class="wrcpt">
-						<h3><?php esc_html_e('Optimize Pricing Tables', 'wrc-pricing-tables'); ?></h3>
-						<p><strong><?php esc_html_e('Optimize Pricing Tables: ', 'wrc-pricing-tables'); ?></strong><?php esc_html_e('While customizing the pricing table, it\'s possible to unknowingly create unnecessary package options, which can increase the overall weight of the database. By simply clicking on this button, you can effortlessly remove any unnecessary options from the database immediately, without any hassle.', 'wrc-pricing-tables'); ?>
+			<section class="wrcpt-display-guide" aria-labelledby="wrcpt-display-guide-title">
+				<div class="wrcpt-display-guide-header">
+					<h3 id="wrcpt-display-guide-title"><?php esc_html_e('Quick Display Guide', 'wrc-pricing-tables'); ?></h3>
+					<p><?php esc_html_e('Show your saved pricing tables anywhere on your site using any method below.', 'wrc-pricing-tables'); ?></p>
+				</div>
+				<div class="wrcpt-display-guide-grid">
+					<div class="wrcpt-guide-card">
+						<div class="wrcpt-guide-card-top">
+							<span class="wrcpt-guide-icon dashicons dashicons-shortcode" aria-hidden="true"></span>
+							<span class="wrcpt-guide-step"><?php esc_html_e('Method 1', 'wrc-pricing-tables'); ?></span>
+						</div>
+						<h4><?php esc_html_e('Shortcode', 'wrc-pricing-tables'); ?></h4>
+						<p>
+							<?php
+							printf(
+								/* translators: 1: shortcode example, 2: placeholder table ID */
+								wp_kses(
+									__('Copy %1$s from the table above and paste it into any post, page, or widget area. Replace %2$s with your table ID.', 'wrc-pricing-tables'),
+									array('code' => array(), 'strong' => array())
+								),
+								'<code>[wrc-pricing-table id=&quot;X&quot;]</code>',
+								'<strong>"X"</strong>'
+							);
+							?>
 						</p>
-						<p><?php echo wp_kses(__('Check out our YouTube video for a clear demonstration of how the Pricing Table plugin works. For more detailed information and additional functionality, visit our <a href="?page=wrcpt-help">help page</a>, where you can watch the video as well.', 'wrc-pricing-tables'), 'post'); ?>
+					</div>
+					<div class="wrcpt-guide-card">
+						<div class="wrcpt-guide-card-top">
+							<span class="wrcpt-guide-icon dashicons dashicons-layout" aria-hidden="true"></span>
+							<span class="wrcpt-guide-step"><?php esc_html_e('Method 2', 'wrc-pricing-tables'); ?></span>
+						</div>
+						<h4><?php esc_html_e('Elementor Widget', 'wrc-pricing-tables'); ?></h4>
+						<p>
+							<?php
+							printf(
+								/* translators: %s: Elementor widget name */
+								wp_kses(
+									__('Edit a page with Elementor, search for %s in the left widgets panel, drag it onto your page, and select your saved pricing table.', 'wrc-pricing-tables'),
+									array('strong' => array())
+								),
+								'<strong>WRC Pricing Table</strong>'
+							);
+							?>
 						</p>
-						<p class="likeit">
-							<?php esc_html_e('Like it? Please rate us', 'wrc-pricing-tables'); ?><a target="_blank" href="https://wordpress.org/support/plugin/wrc-pricing-tables/reviews/?filter=5/#new-post">&#9733;&#9733;&#9733;&#9733;&#9733;</a>
-							<?php esc_html_e('. We highly appreciate your support!', 'wrc-pricing-tables'); ?>
+					</div>
+					<div class="wrcpt-guide-card">
+						<div class="wrcpt-guide-card-top">
+							<span class="wrcpt-guide-icon dashicons dashicons-block-default" aria-hidden="true"></span>
+							<span class="wrcpt-guide-step"><?php esc_html_e('Method 3', 'wrc-pricing-tables'); ?></span>
+						</div>
+						<h4><?php esc_html_e('Gutenberg Block', 'wrc-pricing-tables'); ?></h4>
+						<p>
+							<?php
+							printf(
+								/* translators: %s: Gutenberg block name */
+								wp_kses(
+									__('Open the Block Editor, click the + icon to add a new block, then search for %s. Insert the block, select your saved pricing table, and preview live.', 'wrc-pricing-tables'),
+									array('strong' => array())
+								),
+								'<strong>WRC Pricing Table</strong>'
+							);
+							?>
 						</p>
 					</div>
 				</div>
-			</div>
+				<p class="wrcpt-display-guide-note">
+					<?php
+					printf(
+						/* translators: 1: Help/Guide page URL, 2: Support page URL */
+						wp_kses_post(__('Need more help? Visit the <a href="%1$s">Guide</a> or contact <a href="%2$s" target="_blank" rel="noopener noreferrer">Support</a>.', 'wrc-pricing-tables')),
+						esc_url(admin_url('admin.php?page=wrcpt-help')),
+						esc_url('https://www.realwebcare.com/support')
+					);
+					?>
+				</p>
+			</section>
 			<?php
 		}
 
 		/**
-		 * Renders the sidebar with plugin info and support information on the main admin screen.
-		 * 
+		 * Outputs the full-width Pro Upgrade Banner card below the Quick Display Guide.
+		 *
 		 * @return void
 		 */
-		public function wrcpt_instructions()
-		{
-			$this->get_sidebar->render_guide_sidebar(false, true, false);
+		public function wrcpt_pro_upsell_banner(): void {
+			?>
+			<div class="wrcpt-pro-upsell-banner">
+				<div class="wrcpt-upsell-content">
+					<h3><?php esc_html_e('Unlock More Power with WRC Pricing Tables Ultimate!', 'wrc-pricing-tables'); ?></h3>
+					<p><?php esc_html_e('60+ ready-made templates, pricing toggles, feature categorization, star ratings, PayPal buttons, import/export & more.', 'wrc-pricing-tables'); ?></p>
+				</div>
+				<a href="<?php echo esc_url('https://www.realwebcare.com/item/wordpress-responsive-pricing-table-ultimate/'); ?>" target="_blank" rel="noopener noreferrer" class="wrcpt-upsell-btn"><?php esc_html_e('Upgrade Now', 'wrc-pricing-tables'); ?></a>
+			</div>
+			<?php
 		}
 	}
 }

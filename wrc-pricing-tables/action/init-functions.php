@@ -9,7 +9,7 @@
  * It's important to understand the role of each function before making any modifications,
  * as they collectively ensure a smooth and error-free activation process.
  *
- * @package WRC Pricing Tables v2.7.1 - 11 June, 2026
+ * @package WRC Pricing Tables v2.8.0 - 24 December, 2026
  * @link https://www.realwebcare.com/
  */
 if (!defined('ABSPATH')) {
@@ -35,9 +35,6 @@ if (!class_exists('WRCPT_Init_Functions')) {
 
             add_action('admin_init', array($this, 'wrcpt_check_installation_date'));
             add_action('admin_init', array($this, 'wrcpt_spare_me'), 5);
-
-            /* Add meta viewport in head section */
-            add_action('wp_head', array($this, 'wrcpt_add_view_port'));
         }
 
         /**
@@ -61,7 +58,7 @@ if (!class_exists('WRCPT_Init_Functions')) {
         public function wrcpt_textdomain()
         {
             $locale = apply_filters('plugin_locale', get_locale(), 'wrc-pricing-tables');
-            load_textdomain('wrc-pricing-tables', WRCPT_PLUGIN_PATH . 'wrc-pricing-tables/languages/wrc-pricing-tables-' . $locale . '.mo');
+            load_textdomain('wrc-pricing-tables', WRCPT_PLUGIN_PATH . 'languages/wrc-pricing-tables-' . $locale . '.mo');
         }
 
         /**
@@ -105,10 +102,9 @@ if (!class_exists('WRCPT_Init_Functions')) {
                 if ($i10n_date && is_numeric($i10n_date) && $i10n_date < $past_date) {
                     // If the condition is met, display the admin notice
                     add_action('admin_notices', array($this, 'wrcpt_display_admin_notice'));
-                } else {
-                    // Otherwise, store the current timestamp as the activation time
-                    $current_time = time(); // Current timestamp
-                    update_option('wrcpt_activation_time', $current_time);
+                } elseif (!$i10n_date) {
+                    // Store the initial activation timestamp only when missing
+                    update_option('wrcpt_activation_time', time());
                 }
             }
         }
@@ -122,22 +118,24 @@ if (!class_exists('WRCPT_Init_Functions')) {
             global $pagenow;
 
             // Validate current admin page and query parameters
-            if (is_admin() && $pagenow === 'admin.php' && isset($_GET['page']) && sanitize_text_field(wp_unslash($_GET['page'])) === 'wrcpt-lists') {
+            if (is_admin() && $pagenow === 'admin.php' && isset($_GET['page']) && sanitize_text_field(wp_unslash($_GET['page'])) === 'wrcpt-menu') {
 
                 // Generate URLs with proper escaping
-                $dont_disturb = esc_url_raw(admin_url('admin.php?page=wrcpt-lists&spare_me=1'));
+                $dont_disturb = esc_url_raw(admin_url('admin.php?page=wrcpt-menu&spare_me=1'));
                 $dont_disturb = wp_nonce_url($dont_disturb, 'wrcpt_disturb_action');
 
                 // Retrieve plugin data securely
+                if (!function_exists('get_plugin_data')) {
+                    require_once ABSPATH . 'wp-admin/includes/plugin.php';
+                }
                 $plugin_info = get_plugin_data(WRCPT_AUF, true, true);
 
                 // Validate and sanitize plugin data
                 $plugin_name = esc_html__('WRC Pricing Tables', 'wrc-pricing-tables');
                 $text_domain = !empty($plugin_info['TextDomain']) ? sanitize_title($plugin_info['TextDomain']) : 'wrc-pricing-tables';
 
-                // Construct the review URL securely
+                // Construct the review URL securely (no nonce sent to external domain)
                 $review_url = 'https://wordpress.org/support/plugin/' . $text_domain . '/reviews/';
-                $review_url = wp_nonce_url($review_url, 'wrcpt_review_action');
 
                 // Output the notice with proper escaping
                 printf(
@@ -187,15 +185,6 @@ if (!class_exists('WRCPT_Init_Functions')) {
                     add_option('wrcpt_spare_me', true);
                 }
             }
-        }
-
-        /**
-         * Add meta viewport in head section
-         * A <meta> viewport element gives the browser instructions on how to control the page's dimensions and scaling.
-         */
-        public function wrcpt_add_view_port()
-        {
-            echo '<meta name="viewport" content="' . esc_attr('width=device-width, initial-scale=1, maximum-scale=1') . '">';
         }
 
         /**
@@ -262,67 +251,77 @@ if (!class_exists('WRCPT_Init_Functions')) {
 		 * Find unuseful package options and delete them
 		 */
 		public function wrcpt_remove_unuseful_package_options() {
-			// Check if the user has the necessary capability (e.g., manage_options)
 			if (!current_user_can('manage_options')) {
-				// If the user does not have the required capability, terminate and display an error message.
 				wp_die(esc_html__('You do not have sufficient permissions to access this page.', 'wrc-pricing-tables'));
-			} else {
-				$package_table = get_option('packageTables');
-				$table_lists = explode(', ', $package_table);
-				$temp = ''; $pcount = 0;
+			}
 
-                foreach($table_lists as $table) :
-					$table_options = get_option($table);
-					$table_options_list = $temp . $table_options;
-					$temp = $table_options_list.', ';
-				endforeach;
+			global $wpdb;
+			$package_table      = (string) get_option('packageTables', '');
+			$table_lists        = $package_table !== '' ? array_filter(array_map('trim', explode(', ', $package_table))) : array();
+			$total_table_options = array();
+			$pcount             = 0;
 
-                $total_table_options = explode(', ', $table_options_list);
+			foreach ($table_lists as $table) {
+				$table_options = (string) get_option($table, '');
+				if ($table_options !== '') {
+					$total_table_options = array_merge($total_table_options, array_filter(array_map('trim', explode(', ', $table_options))));
+				}
+			}
 
-                /* counting packageOptions1-100 to check
-				* if any unuseful package exist or not */
-				for($i = 1; $i <= 500; $i++) {
-					$package_option = 'packageOptions'.$i;
-					if(get_option($package_option) == true && !in_array($package_option, $total_table_options)) {
+			$like = $wpdb->esc_like('packageOptions') . '%';
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			$option_names = $wpdb->get_col(
+				$wpdb->prepare("SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE %s", $like)
+			);
+
+			if (is_array($option_names)) {
+				foreach ($option_names as $package_option) {
+					if (!in_array($package_option, $total_table_options, true)) {
 						delete_option($package_option);
-						$pcount++; // Increment the count for each deleted package
+						$pcount++;
 					}
 				}
-				return $pcount; // Return the count after the loop completes
 			}
+
+			return $pcount;
 		}
 		
 		/**
 		 * Count unuseful package options and show number
 		 */
 		public function wrcpt_count_unuseful_package_options() {
-			// Check if the user has the necessary capability (e.g., manage_options)
 			if (!current_user_can('manage_options')) {
-				// If the user does not have the required capability, terminate and display an error message.
 				wp_die(esc_html__('You do not have sufficient permissions to access this page.', 'wrc-pricing-tables'));
-			} else {
-				$package_table = get_option('packageTables');
-				$table_lists = explode(', ', $package_table);
-				$temp = ''; $upcount = 0;
+			}
 
-                foreach($table_lists as $table) :
-					$table_options = get_option($table);
-					$table_options_list = $temp . $table_options;
-					$temp = $table_options_list.', ';
-				endforeach;
+			global $wpdb;
+			$package_table       = (string) get_option('packageTables', '');
+			$table_lists         = $package_table !== '' ? array_filter(array_map('trim', explode(', ', $package_table))) : array();
+			$total_table_options = array();
+			$upcount             = 0;
 
-                $total_table_options = explode(', ', $table_options_list);
+			foreach ($table_lists as $table) {
+				$table_options = (string) get_option($table, '');
+				if ($table_options !== '') {
+					$total_table_options = array_merge($total_table_options, array_filter(array_map('trim', explode(', ', $table_options))));
+				}
+			}
 
-                /* counting packageOptions1-100 to check
-				* if any unuseful package exist or not */
-				for($i = 1; $i <= 500; $i++) {
-					$package_option = 'packageOptions'.$i;
-					if(get_option($package_option) == true && !in_array($package_option, $total_table_options)) {
-						$upcount++; // Increment the count for each deleted package
+			$like = $wpdb->esc_like('packageOptions') . '%';
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			$option_names = $wpdb->get_col(
+				$wpdb->prepare("SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE %s", $like)
+			);
+
+			if (is_array($option_names)) {
+				foreach ($option_names as $package_option) {
+					if (!in_array($package_option, $total_table_options, true)) {
+						$upcount++;
 					}
 				}
-				return $upcount; // Return the count after the loop completes
 			}
+
+			return $upcount;
 		}
     }
 }

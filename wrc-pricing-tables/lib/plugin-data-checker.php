@@ -10,7 +10,7 @@
  * - Creates HTML markup for star ratings based on plugin ratings.
  * - Normalizes plugin slugs to ensure accurate file path resolution.
  *
- * @package WRC Pricing Tables v2.7.1 - 11 June, 2026
+ * @package WRC Pricing Tables v2.8.0 - 24 December, 2026
  * @link https://www.realwebcare.com/
  */
 if (!defined('ABSPATH')) {
@@ -39,10 +39,13 @@ if (!class_exists('WRCPT_Plugin_Checker')) {
         }
 
         /**
-         * Check if pluign main file is not named as slug
-         * 
+         * Check if plugin main file is not named as slug.
+         *
          * The function normalizes slugs for specific plugins.
          * This ensures the main file names are correctly inferred for those plugins.
+         *
+         * @param string $slug Plugin directory slug.
+         * @return string Main PHP file basename (without .php).
          */
         public function wrcpt_check_plugin_slug($slug)
         {
@@ -61,13 +64,8 @@ if (!class_exists('WRCPT_Plugin_Checker')) {
         /**
          * Checks the status of a plugin.
          *
-         * This function determines whether a plugin is installed, active, or not installed.
-         *
-         * @param string $slug The plugin slug (directory name and main file without ".php").
-         *                     Example: 'plugin-directory/plugin-file'.
-         * @return int Returns 2 if the plugin is installed and active,
-         *             1 if the plugin is installed but not active,
-         *             0 if the plugin is not installed.
+         * @param string $slug The plugin slug.
+         * @return int 2 if active, 1 if installed but inactive, 0 if not installed.
          */
         public function wrcpt_check_plugin_status($slug)
         {
@@ -77,78 +75,59 @@ if (!class_exists('WRCPT_Plugin_Checker')) {
                 require_once ABSPATH . 'wp-admin/includes/plugin.php';
             }
 
-            // Check if plugin is installed
             if (file_exists(WP_PLUGIN_DIR . '/' . $slug . '/' . $plugin_file . '.php')) {
-                // Plugin is installed, now check if it is active
                 if (is_plugin_active($slug . '/' . $plugin_file . '.php')) {
-                    // Plugin is installed and active
                     return 2;
-                } else {
-                    // Plugin is installed but not active
-                    return 1;
                 }
-            } else {
-                // Plugin is not installed
-                return 0;
+                return 1;
             }
+
+            return 0;
         }
 
         /**
          * Fetch plugin data with transient caching.
          *
-         * This function retrieves plugin data from the WordPress.org API and caches the response 
-         * using WordPress transients to reduce API requests and improve performance.
-         *
          * @param string $slug The slug of the plugin to fetch data for.
-         * @return array|WP_Error The plugin data as an associative array, or a WP_Error object on failure.
+         * @return array|WP_Error Plugin data array, or WP_Error on failure.
          */
         public function wrcpt_fetch_plugin_data_with_cache($slug)
         {
-            if (empty($slug)) {
-                return array('name' => 'Coming Soon'); // Dummy data to ensure it renders
-            }
-
             $transient_key = 'wrcpt_plugin_data_' . sanitize_key($slug);
             $cached_data = get_transient($transient_key);
 
             if ($cached_data) {
-                // Return cached data if available
                 return $cached_data;
             }
 
-            // Prepare API arguments
             $args = array(
-                'slug' => sanitize_text_field($slug),
+                'slug'   => sanitize_text_field($slug),
                 'fields' => array(
-                    'sections' => false,
-                    'reviews' => false,
-                    'versions' => false,
-                    'tags' => false,
+                    'sections'    => false,
+                    'reviews'     => false,
+                    'versions'    => false,
+                    'tags'        => false,
                     'screenshots' => false,
                 ),
             );
 
-            // Build API URL
             $api_url = add_query_arg(
                 array(
-                    'action' => 'plugin_information',
+                    'action'  => 'plugin_information',
                     'request' => $args,
                 ),
-                esc_url('http://api.wordpress.org/plugins/info/1.2/')
+                esc_url_raw('https://api.wordpress.org/plugins/info/1.2/')
             );
 
-            // Fetch data from API
             $response = wp_remote_get($api_url);
 
-            if (is_wp_error($response)) {
-                // Handle error
+            if (is_wp_error($response) || wp_remote_retrieve_response_code($response) !== 200) {
                 return new WP_Error('api_fetch_error', __('Failed to fetch plugin data.', 'wrc-pricing-tables'));
             }
 
             $plugin_data = json_decode(wp_remote_retrieve_body($response), true);
 
-            if (!empty($plugin_data)) {
-                // Cache the API response for 15 minutes (900 seconds)
+            if (!empty($plugin_data) && is_array($plugin_data)) {
                 set_transient($transient_key, $plugin_data, 900);
             }
 
@@ -158,74 +137,65 @@ if (!class_exists('WRCPT_Plugin_Checker')) {
         /**
          * Check plugin compatibility with the current WordPress version.
          *
-         * This function determines the compatibility of a plugin with the current WordPress version
-         * based on provided version data. It returns a message and a CSS class indicating compatibility.
-         *
-         * @param string|null $data The tested version of WordPress for the plugin, or null if unavailable.
-         * @return array An associative array containing the compatibility text and CSS class.
+         * @param string|null $data The tested version of WordPress for the plugin.
+         * @return array Compatibility text and CSS class.
          */
         public function wrcpt_plugin_compatibility_check($data)
         {
-            $plugin_compatibility = array();
-
-            $compatible_text = isset($data) ? (
-                version_compare(get_bloginfo('version'), $data, '<=') ?
-                __('Compatible with your version of WordPress', 'wrc-pricing-tables') :
-                __('Untested with your version of WordPress', 'wrc-pricing-tables')
-            ) : __('Compatibility information not available', 'wrc-pricing-tables');
-
-            if ($compatible_text === 'Compatible with your version of WordPress') {
-                $compatible_class = 'compatible';
-            } elseif ($compatible_text === 'Untested with your version of WordPress') {
-                $compatible_class = 'untested';
+            if (is_string($data) && $data !== '') {
+                $is_compatible = version_compare(get_bloginfo('version'), $data, '<=');
+                if ($is_compatible) {
+                    $compatible_text  = __('Compatible with your version of WordPress', 'wrc-pricing-tables');
+                    $compatible_class = 'compatible';
+                } else {
+                    $compatible_text  = __('Untested with your version of WordPress', 'wrc-pricing-tables');
+                    $compatible_class = 'untested';
+                }
             } else {
+                $compatible_text  = __('Compatibility information not available', 'wrc-pricing-tables');
                 $compatible_class = 'unavailable';
             }
 
-            $plugin_compatibility = array('text' => $compatible_text, 'class' => $compatible_class);
-
-            return $plugin_compatibility;
+            return array('text' => $compatible_text, 'class' => $compatible_class);
         }
 
         /**
-         * Generate plugin installation or activation button based on the plugin's installation state.
+         * Generate plugin installation or activation button based on state.
          *
-         * This function checks the installation status of a plugin and generates the appropriate button
-         * for installing, activating, or indicating the plugin is already active. It ensures that 
-         * necessary actions are performed securely with nonce verification.
-         *
-         * @param int $install The installation state (0 = not installed, 1 = installed but not active).
-         * @param string $pro_plugin_paths The relative path to the plugin's directory or file.
-         * @param string $slug The slug of the plugin.
-         * @param string $name The name of the plugin.
-         * @return string HTML markup for the installation or activation button.
+         * @param int          $install          0 = not installed, 1 = inactive, 2 = active.
+         * @param string|array $pro_plugin_paths Relative path(s) to the Pro plugin main file.
+         * @param string       $slug             Plugin slug.
+         * @param string       $name             Plugin display name.
+         * @return string HTML markup for the action button.
          */
         public function wrcpt_pluign_installation_checker($install, $pro_plugin_paths, $slug, $name)
         {
-            if (empty($slug)) {
-                $activation_button = '<button type="button" class="button button-disabled" disabled="disabled">' . esc_html__('Coming Soon', 'wrc-pricing-tables') . '</button>';
-                return $activation_button;
+            $is_installed = false;
+
+            foreach ((array) $pro_plugin_paths as $path) {
+                if (!empty($path) && file_exists(WP_PLUGIN_DIR . '/' . $path)) {
+                    $is_installed = true;
+                    break;
+                }
             }
 
-            $pro_installed = !empty($pro_plugin_paths) && file_exists(WP_PLUGIN_DIR . '/' . $pro_plugin_paths);
-            
-            if (!function_exists('is_plugin_active')) {
-                require_once ABSPATH . 'wp-admin/includes/plugin.php';
-            }
-            $pro_active = $pro_installed && is_plugin_active($pro_plugin_paths);
+            if ($install === 0 && !$is_installed) {
+                $plugin_install_url = wp_nonce_url(
+                    self_admin_url('update.php?action=install-plugin&plugin=' . $slug),
+                    'install-plugin_' . $slug
+                );
 
-            if ($install === 2 || $pro_active) {
-                $activation_button = '<button type="button" class="button button-disabled" disabled="disabled">' . esc_html__('Active', 'wrc-pricing-tables') . '</button>';
-            } elseif ($install === 1) {
+                $activation_button = '<a class="install-now button" data-slug="' . esc_attr($slug) . '" href="' . esc_url($plugin_install_url) . '" aria-label="Install ' . esc_attr($name) . ' now" data-name="' . esc_attr($name) . '" role="button">' . esc_html__('Install Now', 'wrc-pricing-tables') . '</a>';
+            } elseif ($install === 1 && !$is_installed) {
                 $plugin_file = $this->wrcpt_check_plugin_slug($slug);
-                $plugin_activate_url = wp_nonce_url(self_admin_url('plugins.php?action=activate&amp;plugin=' . $slug . '/' . $plugin_file . '.php'), 'activate-plugin_' . $slug . '/' . $plugin_file . '.php');
-                $activation_button = '<a href="' . esc_url($plugin_activate_url) . '" data-name="' . esc_attr($name) . '" data-slug="' . esc_attr($slug) . '" class="button button-primary activate-now" aria-label="' . esc_attr($name) . '" role="button">' . esc_html__('Activate', 'wrc-pricing-tables') . '</a>';
-            } elseif ($pro_installed && !$pro_active) {
-                $plugin_activate_url = wp_nonce_url(self_admin_url('plugins.php?action=activate&amp;plugin=' . $pro_plugin_paths), 'activate-plugin_' . $pro_plugin_paths);
+                $plugin_activate_url = wp_nonce_url(
+                    self_admin_url('plugins.php?action=activate&plugin=' . $slug . '/' . $plugin_file . '.php'),
+                    'activate-plugin_' . $slug . '/' . $plugin_file . '.php'
+                );
+
                 $activation_button = '<a href="' . esc_url($plugin_activate_url) . '" data-name="' . esc_attr($name) . '" data-slug="' . esc_attr($slug) . '" class="button button-primary activate-now" aria-label="' . esc_attr($name) . '" role="button">' . esc_html__('Activate', 'wrc-pricing-tables') . '</a>';
             } else {
-                $plugin_install_url = wp_nonce_url(self_admin_url('update.php?action=install-plugin&amp;plugin=' . $slug), 'install-plugin_' . $slug);
-                $activation_button = '<a class="install-now button" data-slug="' . esc_attr($slug) . '" href="' . esc_url($plugin_install_url) . '" aria-label="Install ' . esc_attr($name) . ' now" data-name="' . esc_attr($name) . '" role="button">' . esc_html__('Install Now', 'wrc-pricing-tables') . '</a>';
+                $activation_button = '<button type="button" class="button button-disabled" disabled="disabled">' . esc_html__('Active', 'wrc-pricing-tables') . '</button>';
             }
 
             return $activation_button;
@@ -234,17 +204,15 @@ if (!class_exists('WRCPT_Plugin_Checker')) {
         /**
          * Generate HTML for star rating display based on a given rating.
          *
-         * This function calculates the number of full, half, and empty stars based on the provided rating 
-         * and generates the corresponding HTML markup for a visual star rating representation.
-         *
-         * @param float $rating The rating value (e.g., 4.5).
-         * @return string HTML markup for the star rating, including full, half, and empty stars.
+         * @param float $rating Rating value (0.0 to 5.0).
+         * @return string Star rating HTML markup.
          */
         public function wrcpt_star_rating_calculation($rating)
         {
-            $full_stars = floor($rating); // Calculate full stars
-            $half_star = ($rating - $full_stars >= 0.5) ? 1 : 0; // Check if half star is needed
-            $empty_stars = 5 - ($full_stars + $half_star); // Calculate empty stars
+            $rating = max(0.0, min(5.0, (float) $rating));
+            $full_stars = (int) floor($rating);
+            $half_star = ($rating - $full_stars >= 0.5) ? 1 : 0;
+            $empty_stars = max(0, 5 - ($full_stars + $half_star));
             $star_rating_html = str_repeat('<div class="star star-full" aria-hidden="true"></div>', $full_stars);
             if ($half_star) {
                 $star_rating_html .= '<div class="star star-half" aria-hidden="true"></div>';

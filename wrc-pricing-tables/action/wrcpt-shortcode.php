@@ -7,7 +7,7 @@
  * The shortcode allows users to customize how the pricing tables are displayed
  * and provides a seamless way to integrate the pricing table's information into posts or pages.
  *
- * @package WRC Pricing Tables v2.7.1 - 11 June, 2026
+ * @package WRC Pricing Tables v2.8.0 - 24 December, 2026
  * @link https://www.realwebcare.com/
  */
 if (!defined('ABSPATH')) {
@@ -50,7 +50,18 @@ if (!class_exists('WRCPT_Shortcode')) {
         public function wrcpt_pricing_table_shortcode($atts, $content = null)
         {
             $atts = shortcode_atts(array(
-                'id' => 1
+                'id'       => 1,
+                'maxcol'   => '',
+                'cwidth'   => '',
+                'autocol'  => '',
+                'colgap'   => '',
+                'ftcap'    => '',
+                'capwidth' => '',
+                'encol'    => '',
+                'colshad'  => '',
+                'entips'   => '',
+                'enribs'   => '',
+                'nltab'    => '',
             ), $atts, 'wrc-pricing-table');
 
             // Sanitize and validate $id here
@@ -59,39 +70,51 @@ if (!class_exists('WRCPT_Shortcode')) {
             $f_value = $f_tips = '';
             $total_feature = $flag = 0;
 
-            $pricing_table_lists = get_option('packageTables');
-            $pricing_id_lists = get_option('packageIDs');
-            $pricing_table_lists = explode(', ', $pricing_table_lists);
-            $pricing_id_lists = explode(', ', $pricing_id_lists);
+            $pricing_table_lists = (string) get_option('packageTables', '');
+            $pricing_id_lists    = (string) get_option('packageIDs', '');
+            $pricing_table_lists = $pricing_table_lists !== '' ? explode(', ', $pricing_table_lists) : array();
+            $pricing_id_lists    = $pricing_id_lists !== '' ? explode(', ', $pricing_id_lists) : array();
 
             // Sanitize and validate $pricing_table_lists and $pricing_id_lists
 
-            $key = array_search($id, $pricing_id_lists);
-            if ($key !== false) {
-                $flag = 1;
+            $key = array_search((string) $id, $pricing_id_lists, true);
+            if ($key !== false && isset($pricing_table_lists[$key])) {
+                $flag          = 1;
+                $pricing_table = $pricing_table_lists[$key];
+            } else {
+                $pricing_table = '';
             }
-
-            $pricing_table = isset($pricing_table_lists[$key]) ? $pricing_table_lists[$key] : '';
             $tableID = $pricing_table ? strtolower($pricing_table) . '-' . $id : '';
 
             // Sanitize and validate $pricing_table and $tableID
 
-            $package_feature = get_option($pricing_table . '_feature');
-            $packageCombine = get_option($pricing_table . '_option');
+            $package_feature = $pricing_table ? get_option($pricing_table . '_feature') : array();
+            $packageCombine  = $pricing_table ? get_option($pricing_table . '_option') : array();
+
+            // Apply optional per-instance overrides without mutating saved DB options.
+            if ($pricing_table && is_array($packageCombine) && class_exists('WRCPT_Integrations_Helper')) {
+                $overrides = WRCPT_Integrations_Helper::sanitize_overrides($atts);
+                if (!empty($overrides)) {
+                    $packageCombine = array_merge($packageCombine, $overrides);
+                }
+            }
 
             // Sanitize and validate $package_feature and $packageCombine
 
-            if ($package_feature) {
+            if (is_array($package_feature)) {
                 $total_feature = count($package_feature) / 2;
             }
 
-            $package_lists = get_option($pricing_table);
-            $packageOptions = explode(', ', $package_lists);
-            $package_count = count($packageOptions);
+            $package_lists  = $pricing_table ? (string) get_option($pricing_table, '') : '';
+            $packageOptions = $package_lists !== '' ? explode(', ', $package_lists) : array();
+            $package_count  = count($packageOptions);
 
             // Sanitize and validate $package_lists and $packageOptions
 
             require_once(WRCPT_PLUGIN_PATH . 'lib/process-shortcode.php');
+
+            wp_enqueue_style('wrcptfront');
+            wp_enqueue_style('wrcptFonts');
 
             ob_start();
 

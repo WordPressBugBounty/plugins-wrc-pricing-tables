@@ -1,0 +1,68 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "wrc-pricing-tables/pricing-table",
+	"title": "WRC Pricing Table",
+	"category": "widgets",
+	"icon": "editor-table",
+	"description": "Display a saved WRC Pricing Table with optional per-instance layout overrides.",
+	"keywords": ["pricing", "table", "price", "comparison", "wrc"],
+	"textdomain": "wrc-pricing-tables",
+	"supports": {
+		"html": false,
+		"align": ["wide", "full"]
+	},
+	"attributes": {
+		"tableId": {
+			"type": "number",
+			"default": 0
+		},
+		"maxcol": {
+			"type": "string",
+			"default": ""
+		},
+		"cwidth": {
+			"type": "string",
+			"default": ""
+		},
+		"autocol": {
+			"type": "string",
+			"default": ""
+		},
+		"colgap": {
+			"type": "string",
+			"default": ""
+		},
+		"ftcap": {
+			"type": "string",
+			"default": ""
+		},
+		"capwidth": {
+			"type": "string",
+			"default": ""
+		},
+		"encol": {
+			"type": "string",
+			"default": ""
+		},
+		"colshad": {
+			"type": "string",
+			"default": ""
+		},
+		"entips": {
+			"type": "string",
+			"default": ""
+		},
+		"enribs": {
+			"type": "string",
+			"default": ""
+		},
+		"nltab": {
+			"type": "string",
+			"default": ""
+		}
+	},
+	"editorScript": "file:./index.js",
+	"style": "wrcptfront",
+	"render": "file:./render.php"
+}

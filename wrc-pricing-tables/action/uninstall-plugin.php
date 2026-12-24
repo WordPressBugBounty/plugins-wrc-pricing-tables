@@ -7,9 +7,9 @@
  * when the plugin is uninstalled. The class ensures that data removal is performed
  * only if explicitly allowed by the user in the plugin settings.
  *
- * Note: This class is used exclusively during plugin uninstallation.
+ * Note: This class is used exclusively during plugin uninstallation (not deactivation).
  * 
- * @package WRC Pricing Tables v2.7.1 - 11 June, 2026
+ * @package WRC Pricing Tables v2.8.0 - 24 December, 2026
  * @link https://www.realwebcare.com/
  */
 
@@ -26,8 +26,7 @@ if (!class_exists('WRCPT_Deactivation')) {
         {
             add_action('wrcpt_plugin_deactivation_check', array($this, 'wrcpt_plugin_deactivate_options'));
 
-            // register_uninstall_hook(WRCPT_AUF, array($this, 'wrcpt_plugin_deactivate'));
-            register_uninstall_hook( WRCPT_AUF, array( __CLASS__, 'wrcpt_plugin_deactivate' ) );
+            register_uninstall_hook(WRCPT_AUF, array(__CLASS__, 'wrcpt_plugin_deactivate'));
         }
 
         /**
@@ -87,15 +86,29 @@ if (!class_exists('WRCPT_Deactivation')) {
                 delete_option('IDsCount');
                 delete_option('external_updates-wrc-pricing-tables');
             }
+
+            delete_option('wrcpt_activation_time');
+            delete_option('wrcpt_spare_me');
+
+            $plugin_slugs = array(
+                't4b-news-ticker',
+                'wrc-pricing-tables',
+                'rwc-team-members',
+                'responsive-portfolio-image-gallery',
+                'awesome-responsive-photo-gallery',
+            );
+            foreach ($plugin_slugs as $slug) {
+                delete_transient('wrcpt_plugin_data_' . sanitize_key($slug));
+            }
         }
 
         /**
          * Unregistering plugin deactivation hooks
          * @return void
          */
-        function wrcpt_plugin_deactivate()
+        public static function wrcpt_plugin_deactivate(): void
         {
-            do_action('wrcpt_plugin_deactivation_check');
+            self::get_instances()->wrcpt_plugin_deactivate_options();
         }
 
     }

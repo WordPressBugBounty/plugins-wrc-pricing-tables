@@ -7,7 +7,7 @@
  *
  * @param string $plugin The execution key for the WRC Pricing Tables plugin.
  *
- * @package WRC Pricing Tables v2.7.1 - 11 June, 2026
+ * @package WRC Pricing Tables v2.8.0 - 24 December, 2026
  * @link https://www.realwebcare.com/
  */
 if (!defined('ABSPATH')) {
@@ -22,6 +22,9 @@ if (!class_exists('WRCPT_Enqueue')) {
 
         public function __construct()
         {
+            // Register frontend assets early so Block API v3 and Elementor always find handles.
+            add_action('init', array($this, 'wrcpt_pricing_table_enqueue'), 5);
+
             // Hook to enqueue styles for the admin.
             add_action('admin_enqueue_scripts', array($this, 'wrcpt_enqueue_scripts_admin'));
 
@@ -50,6 +53,12 @@ if (!class_exists('WRCPT_Enqueue')) {
          */
         public function wrcpt_enqueue_scripts_admin($hook)
         {
+            // Apply the masked SVG menu icon globally so it inherits currentColor without load flash.
+            $menu_icon_svg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cdefs%3E%3Cmask id='wrcpt-m'%3E%3Crect width='20' height='20' fill='white'/%3E%3Crect x='4.6' y='6' width='1.9' height='8' rx='0.4' fill='black'/%3E%3Crect x='4.6' y='6' width='5.6' height='4.9' rx='2.2' fill='black'/%3E%3Crect x='6.5' y='7.55' width='1.9' height='1.8' rx='0.9' fill='white'/%3E%3Crect x='10.9' y='6' width='4.8' height='1.85' rx='0.5' fill='black'/%3E%3Crect x='12.35' y='6' width='1.9' height='8' rx='0.5' fill='black'/%3E%3C/mask%3E%3C/defs%3E%3Ccircle cx='10' cy='10' r='9' fill='black' mask='url(%23wrcpt-m)'/%3E%3C/svg%3E";
+            $menu_icon_css = '#adminmenu .toplevel_page_wrcpt-menu .wp-menu-image{display:flex;align-items:center;justify-content:center;}'
+                . '#adminmenu .toplevel_page_wrcpt-menu .wp-menu-image::before{content:"";display:inline-block;width:20px;height:20px;padding:0;background-color:currentColor;-webkit-mask:url("' . $menu_icon_svg . '") no-repeat center/20px 20px;mask:url("' . $menu_icon_svg . '") no-repeat center/20px 20px;}';
+            wp_add_inline_style('admin-menu', $menu_icon_css);
+
             if (strpos($hook, 'wrcpt-') === false) {
                 return;
             }
@@ -66,7 +75,29 @@ if (!class_exists('WRCPT_Enqueue')) {
                 'ajaxurl' => admin_url('admin-ajax.php'),
                 'nonce' => $nonce,
                 'creating_message' => __('Table is being created. Please wait...', 'wrc-pricing-tables'),
-                'success_message' => __('Successfully Created! Redirecting...', 'wrc-pricing-tables'),
+                'success_message' => __('Pricing table created successfully! Would you like to stay on Templates to create another table, or go to the Pricing Tables list?', 'wrc-pricing-tables'),
+                'created_title' => __('Pricing Table Created', 'wrc-pricing-tables'),
+                'stay_here' => __('Stay Here', 'wrc-pricing-tables'),
+                'go_to_list' => __('Go to Pricing Tables', 'wrc-pricing-tables'),
+                'close_label' => __('Close', 'wrc-pricing-tables'),
+                'preview_title' => __('Preview', 'wrc-pricing-tables'),
+                'menu_edit_columns' => __('Edit Columns', 'wrc-pricing-tables'),
+                'menu_edit_features' => __('Edit Features', 'wrc-pricing-tables'),
+                'menu_add_features' => __('Add Features', 'wrc-pricing-tables'),
+                'menu_preview' => __('Preview', 'wrc-pricing-tables'),
+                'menu_delete' => __('Delete', 'wrc-pricing-tables'),
+                'status_active' => __('Active', 'wrc-pricing-tables'),
+                'status_inactive' => __('Inactive', 'wrc-pricing-tables'),
+                'toggle_error' => __('Could not update table visibility. Please try again.', 'wrc-pricing-tables'),
+                'toast_activated' => __('Table activated', 'wrc-pricing-tables'),
+                'toast_deactivated' => __('Table deactivated', 'wrc-pricing-tables'),
+                'toast_copied' => __('Shortcode copied!', 'wrc-pricing-tables'),
+                'bulk_delete_title' => __('Delete Selected Pricing Tables', 'wrc-pricing-tables'),
+                'bulk_delete_btn' => __('Delete Selected', 'wrc-pricing-tables'),
+                'bulk_deleting_msg' => __('Deleting selected pricing tables. Please wait...', 'wrc-pricing-tables'),
+                'template_url' => admin_url('admin.php?page=wrcpt-template'),
+                'help_url' => admin_url('admin.php?page=wrcpt-help'),
+                'support_url' => 'https://wordpress.org/support/plugin/wrc-pricing-tables/',
                 'switch_template' => __('Template is being switched. Please wait...', 'wrc-pricing-tables'),
                 'success_switch' => __('Template Switched Successfully! Reloading...', 'wrc-pricing-tables'),
                 'columns_message' => __('Columns are being loaded. Please wait...', 'wrc-pricing-tables'),
@@ -84,26 +115,30 @@ if (!class_exists('WRCPT_Enqueue')) {
                 'opt_message' => __('Optimizing your pricing tables. Please wait...', 'wrc-pricing-tables'),
                 'opt_success' => __('All pricing tables optimized successfully! Reloading...', 'wrc-pricing-tables'),
                 'error_message' => __('An error occurred. Please try again.', 'wrc-pricing-tables'),
-                'loading_image' => WRCPT_PLUGIN_URL . 'assets/images/ajax-loader.gif',
                 'main_menu_url' => admin_url('admin.php?page=wrcpt-menu'), // Add the main menu URL,
             ));
 
             wp_enqueue_style('wp-color-picker');
             wp_enqueue_style('thickbox');
             wp_enqueue_style('wrcptfront', WRCPT_PLUGIN_URL . 'assets/css/wrcpt-front.css', [], WRCPT_PLUGIN_VERSION);
+            wp_enqueue_style('wrcptFonts', 'https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@400;700&family=Droid+Sans:wght@400;700&display=swap', [], WRCPT_PLUGIN_VERSION);
             wp_enqueue_style('wrcptadmin', WRCPT_PLUGIN_URL . 'assets/css/wrcpt-admin.css', [], WRCPT_PLUGIN_VERSION);
             wp_enqueue_style('jquery-ui-style', WRCPT_PLUGIN_URL . 'assets/css/jquery-accordion.css', [], '1.10.4');
         }
 
         /**
-         * Enqueue front js and css files
+         * Register front css and font files (enqueued conditionally on render)
          * 
          * @return void
          */
         public function wrcpt_pricing_table_enqueue()
         {
-            wp_enqueue_style('wrcptfront', WRCPT_PLUGIN_URL . 'assets/css/wrcpt-front.css', array(), WRCPT_PLUGIN_VERSION);
-            wp_enqueue_style('wrcptFonts', '//fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Roboto:wght@400;700&display=swap', array(), WRCPT_PLUGIN_VERSION);
+            if (!wp_style_is('wrcptfront', 'registered')) {
+                wp_register_style('wrcptfront', WRCPT_PLUGIN_URL . 'assets/css/wrcpt-front.css', array(), WRCPT_PLUGIN_VERSION);
+            }
+            if (!wp_style_is('wrcptFonts', 'registered')) {
+                wp_register_style('wrcptFonts', 'https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@400;700&family=Droid+Sans:wght@400;700&display=swap', array(), WRCPT_PLUGIN_VERSION);
+            }
         }
     }
 }

@@ -14,7 +14,7 @@
  * only — saving and updating feature data is handled by the
  * WRCPT_Process_Options class.
  * 
- * @package WRC Pricing Tables v2.7.1 - 11 June, 2026
+ * @package WRC Pricing Tables v2.8.0 - 24 December, 2026
  * @link https://www.realwebcare.com/
  */
 
@@ -29,7 +29,6 @@ if (!class_exists('WRCPT_Process_Features')) {
 
 		public function __construct()
 		{
-			add_action( 'wp_ajax_nopriv_wrcpt_process_package_features', array( $this, 'wrcpt_process_package_features' ) );
 			add_action( 'wp_ajax_wrcpt_process_package_features', array( $this, 'wrcpt_process_package_features' ) );
 		}
 
@@ -84,108 +83,106 @@ if (!class_exists('WRCPT_Process_Features')) {
 			$i = 1; $fp = 1; $package_feature = array();
 			$pricing_table = isset($_POST['packtable']) ? sanitize_text_field(wp_unslash($_POST['packtable'])) : '';
 		
-			$package_feature = get_option($pricing_table.'_feature', 'default_value');
-			if ( $package_feature !== 'default_value' ) {
-				$featureNum = count($package_feature)/2;
-			} else {
-				$featureNum = 0;
-			}
-		
-			if($featureNum == 1 && $featureNum > 0) {
-				$rmv_id = 'remDisable';
-			} else {
-				$rmv_id = 'remFeature';
-			}
-		
-			$package_lists = get_option($pricing_table);
-			$packageOptions = explode(', ', $package_lists); ?>
-		
-			<input type="hidden" name="process_feature" value="feature" />
-			<div id="tablenamediv">
-			<?php if ( $package_feature !== 'default_value' ) { ?>
-				<div id="pricingfeaturediv">
-					<div class="pricingfeaturewrap">
-						<h3><?php esc_html_e('Pricing Package Features', 'wrc-pricing-tables'); ?></h3>
-						<table id="feature_edititem" cellspacing="0">
-							<thead>
-								<tr class="featheader">
-									<th><?php esc_html_e('Features ', 'wrc-pricing-tables'); ?><a href="#" class="wrc_tooltip" rel="<?php esc_html_e('Enter your pricing table features in the text box. A feature is a distinctive characteristic of a good or service that sets it apart from similar items. Means of providing benefits to customers.', 'wrc-pricing-tables'); ?>"></a></th>
-									<th><?php esc_html_e('Type', 'wrc-pricing-tables'); ?></th>
-									<th><?php esc_html_e('Actions', 'wrc-pricing-tables'); ?></th>
-								</tr>
-							</thead>
-							<tbody>
-							<?php for($i = 1; $i <= $featureNum; $i++) { ?>
-								<tr class="featurebody">
-									<td>
-										<input type="text" name="feature_name[<?php echo esc_attr('fitem'.$i); ?>]" value="<?php echo esc_attr($package_feature['fitem'.$i]); ?>" placeholder="<?php esc_html_e('Enter Feature Name', 'wrc-pricing-tables'); ?>" size="20" required /><?php
-										foreach($packageOptions as $option => $value) {
-											$packageItem = get_option($value); ?>
-											<input type="hidden" name="feature_value[]" value="<?php echo esc_attr($packageItem['fitem'.$fp]); ?>" />
-											<input type="hidden" name="tooltips[]" value="<?php echo esc_attr($packageItem['tip'.$fp]); ?>" /><?php
-										} $fp++; ?>
+			$package_feature = get_option($pricing_table . '_feature', 'default_value');
+			$has_features    = is_array($package_feature) && !empty($package_feature);
+			$featureNum      = $has_features ? (int) (count($package_feature) / 2) : 0;
+			$is_single_row   = ($featureNum <= 1);
+			$form_action     = $has_features ? 'wrcpt_update_package_features' : 'wrcpt_add_package_features';
+			$submit_label    = $has_features ? __('Update Feature', 'wrc-pricing-tables') : __('Add Feature', 'wrc-pricing-tables');
+			?>
+			<form id="wrcpt-feature-modal-form" class="wrcpt-feature-modal-form" method="post" action="<?php echo esc_url(admin_url('admin-ajax.php')); ?>">
+				<div class="wrcpt-feature-modal-header">
+					<div class="wrcpt-feature-modal-title-wrap">
+						<h2 class="wrcpt-feature-modal-title" id="wrcpt-feature-modal-title"><?php esc_html_e('Pricing Package Features', 'wrc-pricing-tables'); ?></h2>
+						<p class="wrcpt-feature-modal-subtitle"><?php esc_html_e('Manage feature names, display types, and row order. Drag rows to reorder.', 'wrc-pricing-tables'); ?></p>
+					</div>
+					<button type="button" class="wrcpt-feature-modal-close" aria-label="<?php esc_attr_e('Close modal', 'wrc-pricing-tables'); ?>">
+						<span class="dashicons dashicons-no-alt" aria-hidden="true"></span>
+					</button>
+				</div>
+
+				<div class="wrcpt-feature-modal-body">
+					<div class="wrcpt-feature-modal-status" role="status" aria-live="polite" style="display:none;"></div>
+
+					<table id="feature_edititem" class="wrcpt-feature-table" cellspacing="0">
+						<thead>
+							<tr>
+								<th class="wrcpt-col-name"><?php esc_html_e('Feature Name', 'wrc-pricing-tables'); ?></th>
+								<th class="wrcpt-col-type"><?php esc_html_e('Type', 'wrc-pricing-tables'); ?></th>
+								<th class="wrcpt-col-actions"><?php esc_html_e('Actions', 'wrc-pricing-tables'); ?></th>
+							</tr>
+						</thead>
+						<tbody>
+							<?php if ($has_features) : ?>
+								<?php for ($i = 1; $i <= $featureNum; $i++) :
+									$f_name = isset($package_feature['fitem' . $i]) ? $package_feature['fitem' . $i] : '';
+									$f_type = isset($package_feature['ftype' . $i]) && $package_feature['ftype' . $i] === 'check' ? 'check' : 'text';
+								?>
+									<tr class="wrcpt-feature-row">
+										<td class="wrcpt-col-name" data-label="<?php esc_attr_e('Feature Name', 'wrc-pricing-tables'); ?>">
+											<div class="wrcpt-feature-name-cell">
+												<span class="dashicons dashicons-menu wrcpt-drag-handle" aria-hidden="true" title="<?php esc_attr_e('Drag to reorder', 'wrc-pricing-tables'); ?>"></span>
+												<input type="text" name="feature_name[]" class="wrcpt-feature-input" value="<?php echo esc_attr($f_name); ?>" placeholder="<?php esc_attr_e('Enter Feature Name', 'wrc-pricing-tables'); ?>" required />
+												<input type="hidden" name="feature_orig_index[]" value="<?php echo esc_attr($i); ?>" />
+											</div>
+										</td>
+										<td class="wrcpt-col-type" data-label="<?php esc_attr_e('Type', 'wrc-pricing-tables'); ?>">
+											<select name="feature_type[]" class="wrcpt-feature-select">
+												<option value="text" <?php selected($f_type, 'text'); ?>><?php esc_html_e('Text', 'wrc-pricing-tables'); ?></option>
+												<option value="check" <?php selected($f_type, 'check'); ?>><?php esc_html_e('Checkbox', 'wrc-pricing-tables'); ?></option>
+											</select>
+										</td>
+										<td class="wrcpt-col-actions" data-label="<?php esc_attr_e('Actions', 'wrc-pricing-tables'); ?>">
+											<button type="button" class="wrcpt-rem-feature<?php echo $is_single_row ? ' is-disabled' : ''; ?>" aria-label="<?php esc_attr_e('Remove feature', 'wrc-pricing-tables'); ?>" <?php disabled($is_single_row); ?>>
+												<span class="dashicons dashicons-trash" aria-hidden="true"></span>
+											</button>
+										</td>
+									</tr>
+								<?php endfor; ?>
+							<?php else : ?>
+								<tr class="wrcpt-feature-row">
+									<td class="wrcpt-col-name" data-label="<?php esc_attr_e('Feature Name', 'wrc-pricing-tables'); ?>">
+										<div class="wrcpt-feature-name-cell">
+											<span class="dashicons dashicons-menu wrcpt-drag-handle" aria-hidden="true" title="<?php esc_attr_e('Drag to reorder', 'wrc-pricing-tables'); ?>"></span>
+											<input type="text" name="feature_name[]" class="wrcpt-feature-input" value="" placeholder="<?php esc_attr_e('Enter Feature Name', 'wrc-pricing-tables'); ?>" required />
+											<input type="hidden" name="feature_orig_index[]" value="0" />
+										</div>
 									</td>
-									<td>
-										<select name="feature_type[]" id="feature_type">
-											<?php if($package_feature['ftype'.$i] == 'text') { ?>
+									<td class="wrcpt-col-type" data-label="<?php esc_attr_e('Type', 'wrc-pricing-tables'); ?>">
+										<select name="feature_type[]" class="wrcpt-feature-select">
 											<option value="text" selected="selected"><?php esc_html_e('Text', 'wrc-pricing-tables'); ?></option>
 											<option value="check"><?php esc_html_e('Checkbox', 'wrc-pricing-tables'); ?></option>
-											<?php } elseif($package_feature['ftype'.$i] == 'check') { ?>
-											<option value="text"><?php esc_html_e('Text', 'wrc-pricing-tables'); ?></option>
-											<option value="check" selected="selected"><?php esc_html_e('Checkbox', 'wrc-pricing-tables'); ?></option>
-											<?php } else { ?>
-											<option value="text" selected="selected"><?php esc_html_e('Text', 'wrc-pricing-tables'); ?></option>
-											<option value="check"><?php esc_html_e('Checkbox', 'wrc-pricing-tables'); ?></option>
-											<?php } ?>
 										</select>
 									</td>
-									<td><span id="<?php echo esc_attr($rmv_id); ?>"></span></td>
+									<td class="wrcpt-col-actions" data-label="<?php esc_attr_e('Actions', 'wrc-pricing-tables'); ?>">
+										<button type="button" class="wrcpt-rem-feature is-disabled" aria-label="<?php esc_attr_e('Remove feature', 'wrc-pricing-tables'); ?>" disabled="disabled">
+											<span class="dashicons dashicons-trash" aria-hidden="true"></span>
+										</button>
+									</td>
 								</tr>
-							<?php } ?>
-							</tbody>
-						</table>
-						<input type="button" id="editfeature" class="button-primary" value="<?php esc_html_e('Add New', 'wrc-pricing-tables'); ?>" />
+							<?php endif; ?>
+						</tbody>
+					</table>
+
+					<div class="wrcpt-feature-modal-actions-row">
+						<button type="button" id="wrcpt-modal-add-feature" class="button button-secondary">
+							<span class="dashicons dashicons-plus-alt2" aria-hidden="true"></span>
+							<?php esc_html_e('Add New Feature', 'wrc-pricing-tables'); ?>
+						</button>
+						<span class="wrcpt-feature-hint"><?php esc_html_e('Reorder features by dragging rows with the mouse.', 'wrc-pricing-tables'); ?></span>
 					</div>
 				</div>
-				<input type="hidden" name="pricing_table" value="<?php echo esc_attr($pricing_table); ?>" />
-				<input type="hidden" name="package_feature" value="<?php echo esc_attr($pricing_table.'_feature'); ?>" />
-				<input type="hidden" name="action" value="wrcpt_update_package_features">
-				<input type="hidden" name="nonce" value="<?php echo esc_attr($nonce); ?>">
-				<button type="submit" id="wrcpt_upfeature" class="button-primary"><?php esc_html_e('Update Feature', 'wrc-pricing-tables'); ?></button>
-			<?php } else { ?>
-				<div id="pricingfeaturediv">
-					<div class="pricingfeaturewrap">
-						<h3><?php esc_html_e('Pricing Package Features', 'wrc-pricing-tables'); ?></h3>
-						<table id="feature_edititem" cellspacing="0">
-							<tr class="featheader">
-								<th><?php esc_html_e('Features', 'wrc-pricing-tables'); ?><a href="#" class="wrc_tooltip" rel="<?php esc_html_e('Enter your pricing table features in the text box. A feature is a distinctive characteristic of a good or service that sets it apart from similar items. Means of providing benefits to customers.', 'wrc-pricing-tables'); ?>"></a></th>
-								<th><?php esc_html_e('Type', 'wrc-pricing-tables'); ?></th>
-								<th><?php esc_html_e('Actions', 'wrc-pricing-tables'); ?></th>
-							</tr>
-							<tr class="featurebody">
-								<td><input type="text" name="feature_name[]" value="" placeholder="<?php esc_html_e('Enter Feature Name', 'wrc-pricing-tables'); ?>" size="20" required /></td>
-								<td>
-									<select name="feature_type[]" id="feature_type">
-										<option value="text" selected="selected"><?php esc_html_e('Text', 'wrc-pricing-tables'); ?></option>
-										<option value="check"><?php esc_html_e('Checkbox', 'wrc-pricing-tables'); ?></option>
-									</select>
-								</td>
-								<td><span id="remFeature"></span></td>
-							</tr>
-						</table>
-						<input type="button" id="editfeature" class="button-primary" value="<?php esc_html_e('Add New', 'wrc-pricing-tables'); ?>" />
-					</div>
+
+				<div class="wrcpt-feature-modal-footer">
+					<input type="hidden" name="pricing_table" value="<?php echo esc_attr($pricing_table); ?>" />
+					<input type="hidden" name="package_feature" value="<?php echo esc_attr($pricing_table . '_feature'); ?>" />
+					<input type="hidden" name="action" value="<?php echo esc_attr($form_action); ?>" />
+					<input type="hidden" name="nonce" value="<?php echo esc_attr($nonce); ?>" />
+					<button type="button" class="button button-secondary wrcpt-feature-modal-close"><?php esc_html_e('Close', 'wrc-pricing-tables'); ?></button>
+					<button type="submit" id="wrcpt-feature-modal-save" class="button button-primary"><?php echo esc_html($submit_label); ?></button>
 				</div>
-				<input type="hidden" name="package_feature" value="<?php echo esc_attr($pricing_table.'_feature'); ?>" />
-				<input type="hidden" name="action" value="wrcpt_add_package_features">
-				<button type="submit" id="wrcpt_addfeature" class="button-primary"><?php esc_html_e('Add Feature', 'wrc-pricing-tables'); ?></button>
-			<?php } ?>
-			</div>
-			<div class="wrcpt-clear"></div>
-			<div class="table_list">
-				<p class="feature_notice"><?php esc_html_e('Reorder features by dragging with the mouse', 'wrc-pricing-tables'); ?></p>
-			</div>
-		<?php
+			</form>
+			<?php
 			wp_die();
 		}
 	}

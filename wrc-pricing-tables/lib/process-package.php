@@ -6,7 +6,7 @@
  * Also coloring the table using ColorPicker and
  * configuring the table from pricing table settings.
  * 
- * @package WRC Pricing Tables v2.7.1 - 11 June, 2026
+ * @package WRC Pricing Tables v2.8.0 - 24 December, 2026
  * @link https://www.realwebcare.com/
  */
 
@@ -21,7 +21,6 @@ if (!class_exists('WRCPT_Process_Columns')) {
 
 		public function __construct()
 		{
-			add_action('wp_ajax_nopriv_wrcpt_edit_pricing_packages', array($this, 'wrcpt_edit_pricing_packages'));
 			add_action('wp_ajax_wrcpt_edit_pricing_packages', array($this, 'wrcpt_edit_pricing_packages'));
 		}
 
@@ -93,7 +92,7 @@ if (!class_exists('WRCPT_Process_Columns')) {
 				$package_lists = get_option($pricing_table);
 				$packageOptions = explode(', ', $package_lists);
 				$packageItem = get_option($packageOptions[0]);
-				$featureNum = count($package_feature) / 2;
+				$featureNum = is_array($package_feature) ? count($package_feature) / 2 : 0;
 				$template = isset($packageCombine['templ']) ? sanitize_text_field($packageCombine['templ']) : 'temp0';
 				$checkValue = uniqid('yes'); ?>
 				<input type="hidden" name="wrcpt_process" value="process" />
@@ -108,6 +107,10 @@ if (!class_exists('WRCPT_Process_Columns')) {
 									<i class="dashicons dashicons-yes-alt"></i>
 								</div>
 							</a>
+							<button type="button" class="button button-secondary wrcpt-edit-features-btn" data-table="<?php echo esc_attr($pricing_table); ?>">
+								<span class="dashicons dashicons-list-view" aria-hidden="true"></span>
+								<?php esc_html_e('Edit Features', 'wrc-pricing-tables'); ?>
+							</button>
 						</div>
 						<div class="accordion-expand-holder">
 							<button type="button" class="expand"><span class="dashicons dashicons-editor-expand"></span>&nbsp;<?php esc_html_e(' Expand', 'wrc-pricing-tables'); ?></button>
@@ -151,30 +154,38 @@ if (!class_exists('WRCPT_Process_Columns')) {
 													<textarea name="price_desc[]" class="medium" id="price_desc" cols="27" rows="2" placeholder="<?php esc_html_e('Enter Short Description', 'wrc-pricing-tables'); ?>"><?php echo esc_attr($packageValue['pdesc']); ?></textarea>
 													<hr />
 													<h4><?php esc_html_e('Package Features', 'wrc-pricing-tables'); ?><a href="#" class="wrc_tooltip" rel="<?php esc_html_e('Enter feature values and feature ToolTips here. To show the tick icon mark the checkbox and to show cross icon unmark the checkbox. To display ToolTips, you should enable ToolTips in General settings under Pricing Table Settings.', 'wrc-pricing-tables'); ?>"></a></h4>
+													<div class="wrcpt-col-features-list" data-check-value="<?php echo esc_attr($checkValue); ?>">
 													<?php
 													if ($package_feature) {
 														for ($i = 1; $i <= $featureNum; $i++) {
+															$f_value = '';
+															$f_tips  = '';
 															if (isset($packageValue['fitem' . $fv])) {
 																$f_value = $packageValue['fitem' . $fv];
-																$f_tips = $packageValue['tip' . $fv];
+																$f_tips  = isset($packageValue['tip' . $fv]) ? $packageValue['tip' . $fv] : '';
 															}
-															if (isset($package_feature['ftype' . $i]) && $package_feature['ftype' . $i] == 'text') { ?>
-																<label class="input-title"><?php echo esc_html(isset($package_feature['fitem' . $i]) ? $package_feature['fitem' . $i] : ''); ?></label><input type="text" class="medium" name="feature_value[]" id="feature_value" value="<?php echo esc_attr($f_value); ?>" placeholder="<?php esc_html_e('Feature Value', 'wrc-pricing-tables'); ?>" /><textarea name="tooltips[]" id="tooltips" class="medium" cols="27" rows="2" placeholder="<?php esc_html_e('Enter Tooltip', 'wrc-pricing-tables'); ?>"><?php echo esc_attr($f_tips); ?></textarea>
+															$f_type_cur = isset($package_feature['ftype' . $i]) && $package_feature['ftype' . $i] === 'check' ? 'check' : 'text';
+															$f_label    = isset($package_feature['fitem' . $i]) ? $package_feature['fitem' . $i] : '';
+															?>
+															<div class="wrcpt-col-feature-row" data-orig-index="<?php echo esc_attr($i); ?>" data-ftype="<?php echo esc_attr($f_type_cur); ?>">
+																<?php if ($f_type_cur === 'text') : ?>
+																	<label class="input-title"><?php echo esc_html($f_label); ?></label><input type="text" class="medium" name="feature_value[]" id="feature_value" value="<?php echo esc_attr($f_value); ?>" placeholder="<?php esc_html_e('Feature Value', 'wrc-pricing-tables'); ?>" /><textarea name="tooltips[]" id="tooltips" class="medium" cols="27" rows="2" placeholder="<?php esc_html_e('Enter Tooltip', 'wrc-pricing-tables'); ?>"><?php echo esc_attr($f_tips); ?></textarea>
+																<?php else : ?>
+																	<label class="input-check"><?php echo esc_html($f_label); ?></label><input type="checkbox" class="tickbox" name="feature_value[<?php echo esc_attr('ftype' . $cf); ?>]" id="feature_value" value="<?php echo esc_attr($checkValue); ?>" <?php if ($f_value == 'tick' || $f_value == 'yes') { ?> checked="checked" <?php } ?> /><textarea name="tooltips[]" id="tooltips" class="medium" cols="27" rows="2" placeholder="<?php esc_html_e('Enter Tooltip', 'wrc-pricing-tables'); ?>"><?php echo esc_attr($f_tips); ?></textarea>
+																	<?php $cf++; ?>
+																<?php endif; ?>
 																<hr />
-																<?php
-															} else { ?>
-																<label class="input-check"><?php echo esc_html(isset($package_feature['fitem' . $i]) ? $package_feature['fitem' . $i] : ''); ?></label><input type="checkbox" class="tickbox" name="feature_value[<?php echo esc_attr('ftype' . $cf); ?>]" id="feature_value" value="<?php echo esc_attr($checkValue); ?>" <?php if ($f_value == 'tick' || $f_value == 'yes') { ?> checked="checked" <?php } ?> /><textarea name="tooltips[]" id="tooltips" class="medium" cols="27" rows="2" placeholder="<?php esc_html_e('Enter Tooltip', 'wrc-pricing-tables'); ?>"><?php echo esc_attr($f_tips); ?></textarea>
-																<hr /><?php
-																$cf++;
-															}
+															</div>
+															<?php
 															$fv++;
 														}
 													} else {
-														echo '<label class="input-title">' . esc_html_e('There are no feature items!', 'wrc-pricing-tables') . '</label>';
+														echo '<label class="input-title wrcpt-no-features">' . esc_html__('There are no feature items!', 'wrc-pricing-tables') . '</label>';
 													} ?>
+													</div>
 													<h4><?php esc_html_e('Package Button', 'wrc-pricing-tables'); ?><a href="#" class="wrc_tooltip" rel="<?php esc_html_e('Enter your call to action text and call to action URL here. The URL is usually either a payment link or a page where users can create an account.', 'wrc-pricing-tables'); ?>"></a></h4>
 													<div id="normal_button">
-														<label class="input-title"><?php esc_html_e('Button Text', 'wrc-pricing-tables'); ?></label>
+														<label class="input-title"><?php esc_html_e('Button Text', 'wrc-pricing-tables'); ?><a href="#" class="wrc_tooltip" rel="<?php esc_attr_e('Leave empty to cleanly hide and collapse the button row for this column.', 'wrc-pricing-tables'); ?>"></a></label>
 														<input type="text" name="button_text[]" class="medium" id="button_text" value="<?php echo esc_attr($packageValue['btext']); ?>" placeholder="<?php esc_html_e('e.g. Buy Now!', 'wrc-pricing-tables'); ?>" />
 														<label class="input-title"><?php esc_html_e('Button Link', 'wrc-pricing-tables'); ?></label>
 														<input type="text" name="button_link[]" class="medium" id="button_link" value="<?php echo esc_attr($packageValue['blink']); ?>" placeholder="<?php esc_html_e('e.g. http://example.com', 'wrc-pricing-tables'); ?>" />
@@ -347,7 +358,7 @@ if (!class_exists('WRCPT_Process_Columns')) {
 								<label class="input-title"><?php esc_html_e('Pricing Table Container Width', 'wrc-pricing-tables'); ?><a href="#" class="wrc_tooltip" rel="<?php esc_html_e('Enter the total width of your pricing table here.', 'wrc-pricing-tables'); ?>"></a></label>
 								<input type="text" name="container_width" class="medium" id="container_width" value="<?php echo esc_attr($packageCombine['cwidth']); ?>" placeholder="e.g. 100%" />
 								<label class="input-title"><?php esc_html_e('Number of Columns per Row', 'wrc-pricing-tables'); ?><a href="#" class="wrc_tooltip" rel="<?php esc_html_e('If your pricing table has a lot of columns, then you can split the columns according to the rows by entering the number of columns in the right TextBox.', 'wrc-pricing-tables'); ?>"></a></label>
-								<input type="number" name="max_column" class="medium" id="max_column" value="<?php echo esc_attr($packageCombine['maxcol']); ?>" min="0" max="12" placeholder="e.g. 6" />
+								<input type="number" name="max_column" class="medium" id="max_column" value="<?php echo esc_attr($packageCombine['maxcol']); ?>" min="1" max="12" placeholder="e.g. 6" />
 								<label class="input-title"><?php esc_html_e('Title Body Height', 'wrc-pricing-tables'); ?></label>
 								<input type="text" name="title_body" class="medium" id="title_body" value="<?php echo esc_attr($packageCombine['tbody']); ?>" placeholder="e.g. 48px" />
 								<label class="input-title"><?php esc_html_e('Price Body Height', 'wrc-pricing-tables'); ?></label>
@@ -380,7 +391,7 @@ if (!class_exists('WRCPT_Process_Columns')) {
 									<?php } ?>
 								</select>
 								<hr />
-								<label class="input-check"><?php esc_html_e('Disable Auto Column Width', 'wrc-pricing-tables'); ?>:<a href="#" class="wrc_tooltip" rel="<?php esc_html_e('If you want to setup caption column width manually simply mark the check box. It will allow you to enter the caption column width and the space between the columns.', 'wrc-pricing-tables'); ?>"></a>
+								<label class="input-check"><?php esc_html_e('Disable Auto Column Width', 'wrc-pricing-tables'); ?>:<a href="#" class="wrc_tooltip" rel="<?php esc_attr_e('Enable this to turn off automatic equal widths and manually control the space between columns and caption column width.', 'wrc-pricing-tables'); ?>"></a>
 									<input type="checkbox" name="auto_column" class="tickbox" id="auto_column" value="yes" <?php if ($packageCombine['autocol'] == 'yes') { ?> checked="checked" <?php } ?> /></label>
 								<label class="input-title" id="margin_right"><?php esc_html_e('Space Between Columns', 'wrc-pricing-tables'); ?></label>
 								<input type="number" step="any" name="column_space" class="medium" id="column_space" value="<?php echo esc_attr($packageCombine['colgap']); ?>" placeholder="e.g. 1" />

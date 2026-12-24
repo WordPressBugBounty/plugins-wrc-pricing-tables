@@ -2,7 +2,7 @@
 /**
  * Plugin Guideline - Admin Guide Page
  * 
- * @package WRC Pricing Tables v2.7.1 - 11 June, 2026
+ * @package WRC Pricing Tables v2.8.0 - 24 December, 2026
  * @link https://www.realwebcare.com/
  */
 if ( ! defined( 'ABSPATH' ) ) {
@@ -64,7 +64,8 @@ if (!class_exists('WRCPT_Guide')) {
                     <?php $this->render_welcome_section(); ?>
                     <?php $this->render_documentation_section(); ?>
                     <?php $this->render_code_usage_section(); ?>
-                    <?php $this->render_footer_thanks(); ?>
+                    <?php $this->render_page_builders_usage_section(); ?>
+                    <?php $this->render_pro_upgrade_banner(); ?>
 
                 </div><!-- .wrcusage-maincontent -->
             </div><!-- .postbox-container -->
@@ -173,7 +174,7 @@ if (!class_exists('WRCPT_Guide')) {
                 __( 'Either create a new post or page, or edit an existing one.', 'wrc-pricing-tables' ),
                 __( 'Locate the spot in the post or page where you want to display the pricing table.', 'wrc-pricing-tables' ),
                 __( 'Paste the following shortcode into the editor:', 'wrc-pricing-tables' ),
-                __( '<pre><code>[wrc-pricing-table</span> <span class="wrcpt-built_in">id</span>=<span class="wrcpt-string">"SHORTCODE_ID"</span>]</code></pre>', 'wrc-pricing-tables' ),
+                __( '<pre><code>[wrc-pricing-table <span class="wrcpt-built_in">id</span>=<span class="wrcpt-string">"SHORTCODE_ID"</span>]</code></pre>', 'wrc-pricing-tables' ),
                 __( 'Replace <strong>SHORTCODE_ID</strong> with the actual id of the pricing table that you want to display.', 'wrc-pricing-tables' ),
                 __( 'Save or publish the post or page.', 'wrc-pricing-tables' ),
             );
@@ -184,32 +185,64 @@ if (!class_exists('WRCPT_Guide')) {
         }
 
 		/**
-		 * Renders the footer "Thank You" section in the plugin admin page,
-         * encouraging users to provide feedback, contact support if needed,
-         * and leave a review for the plugin on WordPress.org.
-         * 
+		 * Renders usage instructions for the Elementor Widget and Gutenberg Block.
+		 *
 		 * @return void
 		 */
-		protected function render_footer_thanks() {
+		protected function render_page_builders_usage_section(): void {
+            $elementor_title   = __( 'Using with Elementor (Widget)', 'wrc-pricing-tables' );
+            $elementor_content = __( 'Display any saved pricing table visually inside Elementor with live preview:', 'wrc-pricing-tables' );
+            $elementor_items   = array(
+                __( 'Open your page or template in the <strong>Elementor</strong> editor.', 'wrc-pricing-tables' ),
+                __( 'In the left widgets panel, search for <strong>WRC Pricing Table</strong>.', 'wrc-pricing-tables' ),
+                __( 'Drag and drop the <strong>WRC Pricing Table</strong> widget onto your page canvas.', 'wrc-pricing-tables' ),
+                __( 'Choose your desired table from the <strong>Select Pricing Table</strong> dropdown in the widget settings panel.', 'wrc-pricing-tables' ),
+                __( 'Click <strong>Publish</strong> or <strong>Update</strong> to save your page.', 'wrc-pricing-tables' ),
+            );
+            $elementor_closing = __( 'Your selected pricing table renders immediately inside the Elementor preview canvas and on the live page.', 'wrc-pricing-tables' );
+
+            $this->render_edit_section( $elementor_title, $elementor_content, $elementor_closing, $elementor_items );
+
+            $gutenberg_title   = __( 'Using with Gutenberg (Block Editor)', 'wrc-pricing-tables' );
+            $gutenberg_content = __( 'Insert and preview pricing tables natively in the WordPress Block Editor:', 'wrc-pricing-tables' );
+            $gutenberg_items   = array(
+                __( 'Open any post or page in the WordPress <strong>Block Editor</strong>.', 'wrc-pricing-tables' ),
+                __( 'Click the <strong>+</strong> (Add Block) button where you want the pricing table to appear.', 'wrc-pricing-tables' ),
+                __( 'Search for <strong>WRC Pricing Table</strong> and click to insert the block.', 'wrc-pricing-tables' ),
+                __( 'Select a saved pricing table from the inline dropdown (or from the <strong>Block Settings</strong> sidebar on the right) to preview it live.', 'wrc-pricing-tables' ),
+                __( 'Click <strong>Save</strong> or <strong>Publish</strong>.', 'wrc-pricing-tables' ),
+            );
+            $gutenberg_closing = __( 'You can switch between saved pricing tables anytime from the right-hand Block Settings sidebar.', 'wrc-pricing-tables' );
+
+            $this->render_edit_section( $gutenberg_title, $gutenberg_content, $gutenberg_closing, $gutenberg_items );
+        }
+
+		/**
+		 * Renders the elevated Pro Upgrade Banner at the bottom of the Guide page.
+		 *
+		 * @return void
+		 */
+		protected function render_pro_upgrade_banner(): void {
             ?>
-            <hr>
-            <div class="borderTop">
-                <div class="last">
-                    <p class="prepend-top append-1">
-                        <?php
-                        echo wp_kses(
-                            __( 'Thank you for choosing our plugin! We highly value your feedback and are committed to providing you with the best support experience possible. If you have any questions or require assistance beyond the scope of this help guide, our dedicated team is eagerly awaiting your contact through the <a href="https://wordpress.org/support/plugin/wrc-pricing-tables" target="_blank" rel="noopener">WordPress Support Threads</a>. Your satisfaction is our top priority, and we are dedicated to going above and beyond to assist you. If you have found our plugin to be valuable, we would be absolutely thrilled if you could take a moment to leave an extraordinary review, rating it with <a target="_blank" rel="noopener" href="https://wordpress.org/support/plugin/wrc-pricing-tables/reviews/?filter=5/#new-post">&#9733;&#9733;&#9733;&#9733;&#9733;</a>. Your support means the world to us!', 'wrc-pricing-tables' ),
-                            array(
-                                'a' => array(
-                                    'href'   => array(),
-                                    'target' => array(),
-                                    'rel'    => array(),
-                                ),
-                                'strong' => array(),
-                            )
-                        );
-                        ?>
-                    </p>
+            <div class="wrcpt-guide-pro-banner">
+                <div class="wrcpt-guide-pro-body">
+                    <span class="wrcpt-guide-pro-badge"><?php esc_html_e( 'ULTIMATE PRO', 'wrc-pricing-tables' ); ?></span>
+                    <h3><?php esc_html_e( 'Take Your Conversions Further with WRC Pricing Tables Ultimate', 'wrc-pricing-tables' ); ?></h3>
+                    <p><?php esc_html_e( 'Unlock advanced conversion tools, instant templates, and time-saving workflows built for growing businesses and agencies.', 'wrc-pricing-tables' ); ?></p>
+                    <ul class="wrcpt-guide-pro-list">
+                        <li><span class="dashicons dashicons-yes-alt" aria-hidden="true"></span><?php esc_html_e( '60+ Ready-Made Templates', 'wrc-pricing-tables' ); ?></li>
+                        <li><span class="dashicons dashicons-yes-alt" aria-hidden="true"></span><?php esc_html_e( 'Monthly / Yearly Pricing Toggles', 'wrc-pricing-tables' ); ?></li>
+                        <li><span class="dashicons dashicons-yes-alt" aria-hidden="true"></span><?php esc_html_e( 'Feature Categorization & HTML', 'wrc-pricing-tables' ); ?></li>
+                        <li><span class="dashicons dashicons-yes-alt" aria-hidden="true"></span><?php esc_html_e( 'Customer Star Ratings', 'wrc-pricing-tables' ); ?></li>
+                        <li><span class="dashicons dashicons-yes-alt" aria-hidden="true"></span><?php esc_html_e( 'PayPal Button Integration', 'wrc-pricing-tables' ); ?></li>
+                        <li><span class="dashicons dashicons-yes-alt" aria-hidden="true"></span><?php esc_html_e( 'One-Click Copy & Import / Export', 'wrc-pricing-tables' ); ?></li>
+                    </ul>
+                </div>
+                <div class="wrcpt-guide-pro-action">
+                    <a href="<?php echo esc_url( 'https://www.realwebcare.com/item/wordpress-responsive-pricing-table-ultimate/' ); ?>" target="_blank" rel="noopener noreferrer" class="wrcpt-guide-pro-btn">
+                        <span><?php esc_html_e( 'Upgrade Now', 'wrc-pricing-tables' ); ?></span>
+                        <span class="dashicons dashicons-arrow-right-alt2" aria-hidden="true"></span>
+                    </a>
                 </div>
             </div>
             <?php

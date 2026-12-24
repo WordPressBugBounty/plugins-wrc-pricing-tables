@@ -2,7 +2,7 @@
 /**
  * WRC Pricing Tables – Admin Sidebar
  *
- * @package WRC Pricing Tables v2.7.1 - 11 June, 2026
+ * @package WRC Pricing Tables v2.8.0 - 24 December, 2026
  * @link https://www.realwebcare.com/
  */
 
@@ -163,7 +163,12 @@ if (!class_exists('WRCPT_Admin_Sidebar')) {
                     </li>
                     <li><?php esc_html_e('Requires: WordPress 5.2', 'wrc-pricing-tables'); ?></li>
                     <li><?php esc_html_e('First release: 6 May, 2015', 'wrc-pricing-tables'); ?></li>
-                    <li><?php esc_html_e('Last Update: ' . WRCPT_LAST_UPDATED, 'wrc-pricing-tables'); ?></li>
+                    <li>
+                        <?php
+                        /* translators: %s: Last updated date */
+                        printf(esc_html__('Last Update: %s', 'wrc-pricing-tables'), esc_html(WRCPT_LAST_UPDATED));
+                        ?>
+                    </li>
                     <li>
                         <?php esc_html_e('Developed by: ', 'wrc-pricing-tables'); ?>
                         <a href="https://www.realwebcare.com" target="_blank" rel="noopener">

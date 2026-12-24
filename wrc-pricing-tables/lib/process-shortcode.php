@@ -9,7 +9,7 @@
  * In the tablet view, the pricing table will be divided into two columns.
  * In the mobile view, each column of the price table will be displayed below each other.
  * 
- * @package WRC Pricing Tables v2.7.1 - 11 June, 2026
+ * @package WRC Pricing Tables v2.8.0 - 24 December, 2026
  * @link https://www.realwebcare.com/
  */
 if (!defined('ABSPATH')) {
@@ -63,7 +63,49 @@ if (!class_exists('WRCPT_Process_Shortcode')) {
 			/**
 			 * Preparing structural settings of the different parts of the table.
 			 */
-			// Define default configuration
+			// Complete defaults for all table-level option keys to prevent PHP 8.x undefined array key warnings.
+			$combine_defaults = array(
+				'templ'    => 'temp0',
+				'cwidth'   => '',
+				'maxcol'   => 4,
+				'colgap'   => 0,
+				'capwidth' => 18.73,
+				'ctsize'   => '',
+				'cftsize'  => '',
+				'tbody'    => '',
+				'tsize'    => '',
+				'pbody'    => '',
+				'psbig'    => '',
+				'pssmall'  => '',
+				'ftbody'   => '',
+				'ftsize'   => '',
+				'btbody'   => '',
+				'bwidth'   => '',
+				'bheight'  => '',
+				'btsize'   => '',
+				'rtsize'   => '',
+				'ttwidth'  => '',
+				'cscolor'  => '#cccccc',
+				'cshcolor' => '#333333',
+				'ftdir'    => 'center',
+				'enable'   => 'no',
+				'ftcap'    => 'no',
+				'autocol'  => 'yes',
+				'encol'    => 'no',
+				'colshad'  => 'yes',
+				'dscol'    => 'no',
+				'ttgrd'    => 'no',
+				'purgt'    => 'no',
+				'entips'   => 'no',
+				'enribs'   => 'no',
+				'tick'     => 'tick-1',
+				'cross'    => 'cross-1',
+				'nltab'    => 'no',
+				'subform'  => '',
+			);
+			$p_combine = is_array($p_combine) ? array_merge($combine_defaults, $p_combine) : $combine_defaults;
+
+			// Define default structural configuration
 			$defaults = [
 				'cwidth'   => 100,      // Container width (%)
 				'maxcol'   => 4,        // Maximum columns
@@ -78,16 +120,27 @@ if (!class_exists('WRCPT_Process_Shortcode')) {
 			];
 
 			// Merge saved options with defaults (saved values override defaults)
-			$config = array_merge($defaults, array_filter((array)$p_combine, fn($value) => $value !== '' && $value !== null));
+			$config = array_merge($defaults, array_filter($p_combine, fn($value) => $value !== '' && $value !== null));
 
 			// Extract values with type casting and sanitization
-			$container_width     = (int)    $config['cwidth'];
-			$maximum_column      = (int)    $config['maxcol'];
+			$raw_cwidth = trim((string) $config['cwidth']);
+			if ($raw_cwidth !== '' && preg_match('/^([0-9]+(?:\.[0-9]+)?)\s*px$/i', $raw_cwidth, $cw_matches)) {
+				$container_width     = 100;
+				$container_width_css = $cw_matches[1] . 'px';
+			} elseif ($raw_cwidth !== '' && preg_match('/^([0-9]+(?:\.[0-9]+)?)\s*%?$/', $raw_cwidth, $cw_matches)) {
+				$container_width     = (float) $cw_matches[1];
+				$container_width_css = $container_width . '%';
+			} else {
+				$container_width     = 100;
+				$container_width_css = '100%';
+			}
+			$maximum_column      = max(1, (int) $config['maxcol']);
+			$p_count             = max(1, (int) $p_count);
 			$title_box_height    = (int)    $config['tbody'];
 			$price_box_height    = (int)    $config['pbody'];
 			$button_box_height   = (int)    $config['btbody'];
 			$caption_width       = (float)  $config['capwidth'];
-			$margin              = (int)    $config['colgap'];
+			$margin              = max(0, (float) $config['colgap']);
 			$column_shadow       = sanitize_text_field($config['colshad']);
 			$shadow_color        = sanitize_hex_color($config['cscolor'] ?? '#cccccc');
 
@@ -139,7 +192,7 @@ if (!class_exists('WRCPT_Process_Shortcode')) {
 <?php if($p_combine['autocol'] == 'yes') { ?>
 @media only screen and (min-width: 481px) and (max-width: 1023px) {div#<?php echo esc_attr($tableID); ?> div.package_details:nth-of-type(2n+1) {margin-right:<?php echo esc_attr($margin); ?>%}}
 <?php } ?>
-@media screen and (min-width: 1024px) {div#<?php echo esc_attr($tableID); ?> div.package_details {<?php if($p_combine['autocol'] == 'yes') { ?>margin-right:<?php echo esc_attr($margin); ?>%;<?php } ?>width: <?php echo esc_attr($width); ?>}div#<?php echo esc_attr($tableID); ?> div.package_details:nth-of-type(<?php echo esc_attr($maximum_column); ?>n+<?php echo esc_attr($maximum_column); ?>) {margin-right: 0}}
+@media screen and (min-width: 1024px) {div#<?php echo esc_attr($tableID); ?> div.package_details {<?php if($p_combine['autocol'] == 'yes') { ?>margin-right:<?php echo esc_attr($margin); ?>%;<?php } ?>width: <?php echo esc_attr($width); ?>}div#<?php echo esc_attr($tableID); ?> div.package_details:nth-of-type(<?php echo esc_attr($maximum_column); ?>n+<?php echo esc_attr($maximum_column); ?>) {margin-right: 0}div#<?php echo esc_attr($tableID); ?> div.package_details:nth-of-type(<?php echo esc_attr($maximum_column); ?>n+1) {clear: left}}
 <?php } else { ?>
 <?php if($p_combine['autocol'] == 'yes') { ?>
 @media only screen and (min-width : 481px) and (max-width: 1023px) {div#<?php echo esc_attr($tableID); ?> div.package_details:nth-of-type(2n+2) {margin-right:<?php echo esc_attr($margin); ?>%}}
@@ -156,7 +209,7 @@ div#<?php echo esc_attr($tableID); ?> div.package_caption li.feature_style_2 spa
 }
 <?php } ?>
 /* End of responsive view */
-<?php if($p_combine['cwidth']) { ?>div#<?php echo esc_attr($tableID); ?> {width:<?php echo esc_attr($container_width); ?>%}<?php } ?>
+<?php if($p_combine['cwidth']) { ?>div#<?php echo esc_attr($tableID); ?> {width:<?php echo esc_attr($container_width_css); ?>}<?php } ?>
 <?php if($column_shadow == 'yes') { ?>
 div#<?php echo esc_attr($tableID); ?> div.package_details {-moz-box-shadow: 0px 0px 3px <?php echo esc_attr($shadow_color); ?>;-webkit-box-shadow: 0px 0px 3px <?php echo esc_attr($shadow_color); ?>;filter: progid:DXImageTransform.Microsoft.Shadow(Strength=0, Direction=0, Color='<?php echo esc_attr($shadow_color); ?>');-ms-filter: progid:DXImageTransform.Microsoft.Shadow(Strength=0, Direction=0, Color='<?php echo esc_attr($shadow_color); ?>');box-shadow: 0px 0px 3px <?php echo esc_attr($shadow_color); ?>}
 div#<?php echo esc_attr($tableID); ?> div.package_details:hover {-moz-box-shadow: 0px 0px 3px <?php echo esc_attr($p_combine['cshcolor']); ?>;-webkit-box-shadow: 0px 0px 3px <?php echo esc_attr($p_combine['cshcolor']); ?>;filter: progid:DXImageTransform.Microsoft.Shadow(Strength=0, Direction=0, Color='<?php echo esc_attr($p_combine['cshcolor']); ?>');-ms-filter: progid:DXImageTransform.Microsoft.Shadow(Strength=0, Direction=0, Color='<?php echo esc_attr($p_combine['cshcolor']); ?>');box-shadow: 0px 0px 3px <?php echo esc_attr($p_combine['cshcolor']); ?>}
@@ -210,10 +263,37 @@ div#<?php echo esc_attr($tableID); ?> div.package_details span.feature_no:before
 div#<?php echo esc_attr($tableID); ?> div.package_details span.feature_no:before {background: url(<?php echo esc_url(WRCPT_PLUGIN_URL . 'assets/images/wrcpt-buttons.png'); ?>) no-repeat -24px -91px}
 <?php } ?>
 </style><?php
+						$column_defaults = array(
+							'pid'     => 0,
+							'pdisp'   => 'show',
+							'spack'   => 'no',
+							'type'    => '',
+							'tdesc'   => '',
+							'tcolor'  => '',
+							'tbcolor' => '#000000',
+							'fbrow1'  => '',
+							'fbrow2'  => '',
+							'ftcolor' => '',
+							'price'   => '',
+							'pcbig'   => '',
+							'cent'    => '',
+							'unit'    => '',
+							'plan'    => '',
+							'pdesc'   => '',
+							'btext'   => '',
+							'blink'   => '',
+							'btcolor' => '',
+							'bthover' => '',
+							'bcolor'  => '#000000',
+							'bhover'  => '#000000',
+							'rtext'   => '',
+							'rtcolor' => '',
+							'rbcolor' => '#000000',
+						);
 						foreach($p_options as $key => $value) {
 							$packageType = get_option($value);
-							if(isset($packageType['pdisp'])) { $prdisp = sanitize_text_field($packageType['pdisp']); }
-							else { $prdisp = 'show'; }
+							$packageType = is_array($packageType) ? array_merge($column_defaults, $packageType) : $column_defaults;
+							$prdisp      = sanitize_text_field($packageType['pdisp']);
 							if(($j < 1 || $j % $maximum_column == 0) && $j <= $p_count) {
 								$i = 1;
 								if($p_combine['ftcap'] == "yes" && $prdisp == "show") { ?>
@@ -317,7 +397,7 @@ div#<?php echo esc_attr($tableID); ?> div.package_details li .ribbon_color-<?php
 							<?php if($prdisp == 'show') { ?>
 							<div class="package_details<?php echo ' package-'.esc_attr($pid); ?><?php if(isset($packageType['spack']) && $packageType['spack'] == 'yes') { echo ' special-package'; } ?>">
 								<ul>
-									<?php if($p_combine['enribs'] == "yes" && esc_attr($packageType['rtext']) != '') { ?><li><div class="wrc-ribbon ribbon_color-<?php echo esc_attr($pid); ?>"><a href="#" id="wrc-ribbon"><?php echo esc_attr($packageType['rtext']); ?></a></div></li><?php } ?>
+									<?php if($p_combine['enribs'] == "yes" && esc_attr($packageType['rtext']) != '') { ?><li><div class="wrc-ribbon ribbon_color-<?php echo esc_attr($pid); ?>"><a href="#" class="wrc-ribbon-link"><?php echo esc_attr($packageType['rtext']); ?></a></div></li><?php } ?>
 									<li class="pricing_table_title color-<?php echo esc_attr($pid); ?> title_top_radius">
 										<h3 class="package_type txcolor-<?php echo esc_attr($pid); ?>"><?php echo esc_html($packageType['type']); ?><span class="package_desc"><?php echo esc_html($packageType['tdesc']); ?></span></h3>
 									</li>
@@ -377,7 +457,7 @@ div#<?php echo esc_attr($tableID); ?> div.package_details li .ribbon_color-<?php
 															<span class="feat_value"><?php echo esc_attr($p_feature['fitem'.$i]); ?></span><?php
 														}
 													}
-													if($p_combine['entips'] == "yes" && $f_tips != '') { ?><span class="<?php echo esc_attr($ttip); ?>_tooltip" rel="<?php echo wp_kses_post($f_tips); ?>"></span><?php } ?>
+													if($p_combine['entips'] == "yes" && $f_tips != '') { ?><span class="<?php echo esc_attr($ttip); ?>_tooltip" rel="<?php echo esc_attr($f_tips); ?>"></span><?php } ?>
 												</div>
 											</li><?php
 											$i++;
@@ -390,7 +470,7 @@ div#<?php echo esc_attr($tableID); ?> div.package_details li .ribbon_color-<?php
 									<li class="pricing_table_button bbcolor-<?php echo esc_attr($pid); ?> button-<?php echo esc_attr($pid); ?><?php echo esc_attr($button_text); ?>">
 										<?php if (!empty($packageType['btext'])): ?>
 										<div class="button_code">
-											<a href="<?php echo esc_url($packageType['blink']); ?>" class="action_button"<?php if($p_combine['nltab'] == 'yes') { ?> target="_blank"<?php } ?>><?php echo esc_attr($packageType['btext']); ?></a>
+											<a href="<?php echo esc_url($packageType['blink']); ?>" class="action_button"<?php if($p_combine['nltab'] == 'yes') { ?> target="_blank" rel="noopener noreferrer"<?php } ?>><?php echo esc_attr($packageType['btext']); ?></a>
 										</div>
 										<?php endif; ?>
 									</li>
@@ -401,7 +481,7 @@ div#<?php echo esc_attr($tableID); ?> div.package_details li .ribbon_color-<?php
 					</div>
 				</div>
 				<div class="wrc_clear"></div>
-			<?php } else { ?>
+			<?php } elseif (current_user_can('manage_options')) { ?>
 				<style type="text/css">
 					p.wrcpt_notice {background-color: #FFF;padding: 15px 20px;font-size: 24px;line-height: 24px;border-left: 4px solid #7ad03a;-webkit-box-shadow: 0 1px 1px 0 rgba(0,0,0,.1);box-shadow: 2px 2px 5px 2px rgba(0,0,0,.1);display: inline-block}
 				</style><?php

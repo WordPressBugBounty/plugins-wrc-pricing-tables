@@ -11,7 +11,7 @@
  *
  * @param string $plugin The execution key for the WRC Pricing Tables plugin.
  *
- * @package WRC Pricing Tables v2.7.1 - 11 June, 2026
+ * @package WRC Pricing Tables v2.8.0 - 24 December, 2026
  * @link https://www.realwebcare.com/
  */
 if (!defined('ABSPATH')) {
@@ -74,6 +74,12 @@ if (!class_exists('WRCPT_Init')) {
             require_once WRCPT_PLUGIN_PATH . 'lib/process-feature.php';
             /* Process the pricing table template options */
             require_once WRCPT_PLUGIN_PATH . 'template/process-template-option.php';
+            /* Shared integrations helper (Elementor, Gutenberg & shortcode overrides) */
+            require_once WRCPT_PLUGIN_PATH . 'inc/integrations/class-wrcpt-integrations-helper.php';
+            /* Elementor widget integration */
+            require_once WRCPT_PLUGIN_PATH . 'inc/integrations/class-wrcpt-elementor.php';
+            /* Gutenberg block integration (Block API v3) */
+            require_once WRCPT_PLUGIN_PATH . 'inc/integrations/class-wrcpt-block.php';
         }
     }
 }

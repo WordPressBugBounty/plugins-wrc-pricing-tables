@@ -6,7 +6,7 @@
  * It is responsible for fetching plugin data, checking installation status, and rendering a user-friendly
  * interface for administrators to explore and install recommended plugins.
  *
- * @package WRC Pricing Tables v2.7.1 - 11 June, 2026
+ * @package WRC Pricing Tables v2.8.0 - 24 December, 2026
  * @link https://www.realwebcare.com/
  */
 
@@ -46,10 +46,6 @@ if (!class_exists('WRCPT_Featured_Plugins')) {
         /**
          * Includes required files for the plugin's functionality.
          *
-         * This method loads the necessary PHP files that provide core functionality for the plugin. 
-         * By requiring these files, the plugin ensures that all actions, options, and shortcodes 
-         * are properly initialized and available.
-         *
          * @return void
          */
         private function required_files()
@@ -72,81 +68,88 @@ if (!class_exists('WRCPT_Featured_Plugins')) {
         public function wrcpt_rwc_featured_plugins()
         {
             if (is_admin()) {
-                // You may comment this out IF you're sure the function exists.
                 require_once ABSPATH . 'wp-admin/includes/plugin-install.php';
 
                 $plugin_names = array(
-                    'Lemon Squeezy for EDD (Coming Soon)',
                     'T4B News Ticker',
                     'WRC Pricing Tables',
                     'RWC Team Members',
+                    'RWC Notify Hub',
                     'Responsive Portfolio Image Gallery',
                     'Awesome Responsive Photo Gallery',
+                    'RWC User Frontend',
                 );
-                $plugin_last_updates = array('2026-04-22');
-                $plugin_active_users = array('No Active Installations');
-                $pluign_custom_rating = array(0.0);
-                $pluign_custom_rating_number = array(0);
-                $plugin_custom_compatibility = array('6.9.4');
+                $plugin_last_updates = array();
+                $plugin_active_users = array();
+                $pluign_custom_rating = array();
+                $pluign_custom_rating_number = array();
+                $plugin_custom_compatibility = array();
                 $plugin_slugs = array(
-                    '',
                     't4b-news-ticker',
                     'wrc-pricing-tables',
                     'rwc-team-members',
+                    'rwc-notify-hub',
                     'responsive-portfolio-image-gallery',
                     'awesome-responsive-photo-gallery',
+                    'rwc-user-frontend',
                 );
                 $pro_plugin_paths = array(
-                    'rwc-lemon-squeezy-edd/rwc-lemon-squeezy-edd.php',
                     't4b-news-ticker-pro/news-ticker.php',
                     'wrc-pricing-tables-ultimate/wrc-pricing-tables.php',
                     'rwc-team-members-pro/rwc-team-members.php',
+                    'rwc-notify-hub-pro/rwc-notify-hub.php',
                     'responsive-portfolio-image-gallery-pro/responsive-gallery.php',
+                    'awesome-responsive-photo-gallery-pro/awesome-responsive-photo-gallery-pro.php',
                     '',
                 );
                 $short_details = array(
-                    esc_html__('Seamlessly connect Lemon Squeezy with Easy Digital Downloads (EDD). Accept secure global payments, manage subscriptions, and automate tax compliance with this premium integration.', 'wrc-pricing-tables'),
                     esc_html__('T4B News Ticker is a flexible and user-friendly news ticker plugin for WordPress, designed to create horizontal news tickers with 4 unique animations.', 'wrc-pricing-tables'),
                     esc_html__('Responsive CSS3 pricing tables design to present features and prices of different products. Display pricing tables or comparison table by shortcode.', 'wrc-pricing-tables'),
                     esc_html__('Showcase your team\'s talent and expertise with ease. Grids, slider, pop-up and filters - all in one shortcode. Get started today!', 'wrc-pricing-tables'),
+                    esc_html__('RWC Notify Hub is a WordPress notification engine built to fix low conversions. You can set up promo popups, sticky announcement bars, and live sales proof notifications from a single dashboard.', 'wrc-pricing-tables'),
                     esc_html__('Build powerful, lightweight, filterable, responsive portfolio gallery or image gallery on different posts or pages by SHORTCODE.', 'wrc-pricing-tables'),
-                    esc_html__('A jQuery lightbox plugin for responsive, touch-enabled photo galleries with smooth fullscreen CSS3 transitions with dynamic Gallery ID functionality.', 'wrc-pricing-tables'),
+                    esc_html__('The perfect replacement for standard WordPress galleries. Create awesome, responsive lightbox photo galleries with 3 unique layout scripts.', 'wrc-pricing-tables'),
+                    esc_html__('RWC User Frontend simplifies post management. Manage posts, user profiles, and logins effortlessly, all directly from the front-end.', 'wrc-pricing-tables'),
                 );
                 $plugin_icons = array(
-                    esc_url('https://www.realwebcare.com/plugin/lemon-squeezy-edd/images/lemon-squeezy-edd-256x256.png'),
                     esc_url('https://ps.w.org/t4b-news-ticker/assets/icon-256x256.gif?rev=2092997'),
                     esc_url('https://ps.w.org/wrc-pricing-tables/assets/icon-256x256.gif?rev=2969356'),
                     esc_url('https://ps.w.org/rwc-team-members/assets/icon-256x256.gif?rev=3126712'),
+                    esc_url('https://ps.w.org/rwc-notify-hub/assets/icon-256x256.png?rev=3669590'),
                     esc_url('https://ps.w.org/responsive-portfolio-image-gallery/assets/icon-128x128.jpg?rev=2686002'),
-                    esc_url('https://ps.w.org/awesome-responsive-photo-gallery/assets/icon-256x256.png?rev=3237105'),
+                    esc_url('https://ps.w.org/awesome-responsive-photo-gallery/assets/icon-256x256.png?rev=3626485'),
+                    esc_url('https://ps.w.org/rwc-user-frontend/assets/icon-256x256.png?rev=3237105'),
                 );
                 $plugin_demos = array(
-                    esc_url(''),
-                    esc_url('https://youtu.be/CX72IvU51SY'),
+                    esc_url('https://www.realwebcare.com/demo/t4b-news-ticker-responsive-news-scroller-slider-and-animations/'),
                     esc_url('https://www.realwebcare.com/demo/wordpress-responsive-css3-pricing-table-free/'),
                     esc_url('https://www.realwebcare.com/demo/rwc-team-members-wordpress-plugin-free/'),
+                    esc_url(''),
                     esc_url('https://www.realwebcare.com/demo/responsive-portfolio-image-gallery-free/'),
                     esc_url('https://www.realwebcare.com/demo/awesome-responsive-photo-gallery-free/'),
+                    esc_url('https://youtu.be/H6p21cNS6AU'),
                 );
                 $pro_details = array(
-                    esc_url(''),
                     esc_url('https://www.realwebcare.com/item/wp-news-ticker-t4b-news-ticker-pro-dynamic-scrolling-plugin/'),
                     esc_url('https://www.realwebcare.com/item/wordpress-responsive-pricing-table-plugin/'),
                     esc_url('https://www.realwebcare.com/item/rwc-team-members-pro-wp-plugin/'),
+                    esc_url('https://www.realwebcare.com/item/rwc-notify-hub-popup-announcement-bar-sales-notification/'),
                     esc_url('https://www.realwebcare.com/item/responsive-portfolio-image-gallery-pro/'),
+                    esc_url('https://www.realwebcare.com/item/awesome-responsive-photo-gallery-pro/'),
                     esc_url(''),
                 );
                 $pro_demos = array(
+                    esc_url('https://www.realwebcare.com/demo/plugins?theme=t4b-news-ticker-pro'),
+                    esc_url('https://www.realwebcare.com/demo/plugins?theme=wrc-pricing-tables-ultimate'),
+                    esc_url('https://www.realwebcare.com/demo/plugins?theme=rwc-team-members-pro'),
                     esc_url(''),
-                    esc_url('https://www.realwebcare.com/demo/?product_id=t4b-news-ticker-pro'),
-                    esc_url('https://www.realwebcare.com/demo/?product_id=wrc-pricing-tables-ultimate'),
-                    esc_url('https://www.realwebcare.com/demo/?product_id=rwc-team-members-pro'),
-                    esc_url('https://www.realwebcare.com/demo/?product_id=responsive-portfolio-gallery'),
+                    esc_url('https://www.realwebcare.com/demo/plugins?theme=responsive-portfolio-gallery'),
+                    esc_url('https://www.realwebcare.com/demo/plugins?theme=awesome-image-gallery'),
                     esc_url(''),
                 );
 
-                echo '<div class="wrap">';
-                echo '<h2>' . esc_html__('Our Featured Plugins for Your WordPress Site', 'wrc-pricing-tables') . '</h2><hr>';
+                echo '<div class="wrap wrcpt-plugins-wrap">';
+                echo '<h2 class="wrcpt-plugins-header">' . esc_html__('Our Featured Plugins for Your WordPress Site', 'wrc-pricing-tables') . '</h2><hr>';
                 echo '<div id="plugin-list" class="wp-list-table widefat plugin-install">';
 
                 foreach ($plugin_slugs as $key => $slug) {
@@ -157,36 +160,70 @@ if (!class_exists('WRCPT_Featured_Plugins')) {
                         // Check if the plugin is installed
                         $is_installed = $this->plugin_checker->wrcpt_check_plugin_status($slug);
 
-                        // Define variables for plugin data
-                        $plugin_compatibility = array();
-                        $plugin_name = !empty($plugin_data['name']) ? esc_html($plugin_data['name']) : esc_html($plugin_names[$key]);
-                        $plugin_icon = isset($plugin_data['icon']) && !empty($plugin_data['icon']) ? esc_url($plugin_data['icon']) : $plugin_icons[$key];
-                        $plugin_demo = $plugin_demos[$key];
-                        $pro_detail = $pro_details[$key];
-                        $pro_demo = $pro_demos[$key];
-                        $plugin_description = isset($plugin_data['short_description']) && !empty($plugin_data['short_description']) ? esc_html($plugin_data['short_description']) : $short_details[$key];
+                        // Define variables for plugin data with PHP 8.x safe fallbacks
+                        $plugin_name = !empty($plugin_data['name']) ? esc_html($plugin_data['name']) : esc_html($plugin_names[$key] ?? '');
+                        $plugin_icon = !empty($plugin_data['icon']) ? esc_url($plugin_data['icon']) : ($plugin_icons[$key] ?? '');
+                        $plugin_demo = $plugin_demos[$key] ?? '';
+                        $pro_detail = $pro_details[$key] ?? '';
+                        $pro_demo = $pro_demos[$key] ?? '';
+                        $plugin_description = !empty($plugin_data['short_description']) ? esc_html($plugin_data['short_description']) : ($short_details[$key] ?? '');
                         $plugin_author_url = isset($plugin_data['author_profile']) ? esc_url($plugin_data['author_profile']) : '';
-                        $plugin_author = isset($plugin_data['contributors']['realwebcare']['display_name']) ? esc_html($plugin_data['contributors']['realwebcare']['display_name']) : __('Realwebcare', 'wrc-pricing-tables');
-                        $plugin_rating = isset($plugin_data['rating']) ? number_format(($plugin_data['rating'] / 20), 1) : number_format($pluign_custom_rating[$key], 1);
-                        $plugin_num_ratings = isset($plugin_data['num_ratings']) ? intval($plugin_data['num_ratings']) : intval($pluign_custom_rating_number[$key]);
-                        $plugin_last_updated = isset($plugin_data['last_updated']) ? esc_html(human_time_diff(strtotime($plugin_data['last_updated']), current_time('U')) . ' ago') : esc_html(human_time_diff(strtotime($plugin_last_updates[$key]), current_time('U')) . ' ago');
-                        $plugin_active_installations = isset($plugin_data['active_installs']) ? esc_html($plugin_data['active_installs'] . '+ Active Installations') : esc_html($plugin_active_users[$key]);
+                        $plugin_author = isset($plugin_data['contributors']['realwebcare']['display_name']) ? esc_html($plugin_data['contributors']['realwebcare']['display_name']) : esc_html__('Realwebcare', 'wrc-pricing-tables');
+                        $fallback_rating = (float) ($pluign_custom_rating[$key] ?? 0.0);
+                        $plugin_rating = isset($plugin_data['rating']) ? (float) ($plugin_data['rating'] / 20) : $fallback_rating;
+                        $plugin_num_ratings = isset($plugin_data['num_ratings']) ? intval($plugin_data['num_ratings']) : intval($pluign_custom_rating_number[$key] ?? 0);
+                        $raw_last_updated = !empty($plugin_data['last_updated']) ? $plugin_data['last_updated'] : ($plugin_last_updates[$key] ?? '');
+                        $last_updated_ts = is_string($raw_last_updated) && $raw_last_updated !== '' ? strtotime($raw_last_updated) : false;
+                        $plugin_last_updated = $last_updated_ts ? esc_html(sprintf(/* translators: %s: human-readable time difference */ __('%s ago', 'wrc-pricing-tables'), human_time_diff($last_updated_ts, time()))) : esc_html__('N/A', 'wrc-pricing-tables');
+                        $fallback_installs = $plugin_active_users[$key] ?? __('No Active Installations', 'wrc-pricing-tables');
+                        $plugin_active_installations = isset($plugin_data['active_installs']) ? esc_html(sprintf(/* translators: %s: number of active installations */ __('%s+ Active Installations', 'wrc-pricing-tables'), $plugin_data['active_installs'])) : esc_html($fallback_installs);
 
                         // Compatibility Check
-                        $tested_version = !empty($plugin_data['tested']) ? $plugin_data['tested'] : $plugin_custom_compatibility[$key];
+                        $tested_version = !empty($plugin_data['tested']) ? $plugin_data['tested'] : ($plugin_custom_compatibility[$key] ?? '');
                         $plugin_compatibility = $this->plugin_checker->wrcpt_plugin_compatibility_check($tested_version);
 
                         // Install/Activate/Active Button
-                        $activation_button = $this->plugin_checker->wrcpt_pluign_installation_checker($is_installed, $pro_plugin_paths[$key], $slug, $plugin_name);
+                        $activation_button = $this->plugin_checker->wrcpt_pluign_installation_checker($is_installed, $pro_plugin_paths[$key] ?? '', $slug, $plugin_name);
 
                         // Star Rating Calculation
                         $star_rating = $this->plugin_checker->wrcpt_star_rating_calculation($plugin_rating);
 
-                        // Details Link Logic
+                        // Details Link Logic & Permission Handling
                         $is_repo_plugin = !empty($slug) && !is_wp_error($plugin_data);
-                        $details_url = $is_repo_plugin ? wp_nonce_url(admin_url("plugin-install.php?tab=plugin-information&plugin=$slug&TB_iframe=true&width=772&height=619"), 'plugin-information_' . $slug) : $pro_detail;
-                        $details_class = $is_repo_plugin ? 'thickbox open-plugin-details-modal' : '';
-                        $details_target = $is_repo_plugin ? '_self' : '_blank';
+
+                        if ($is_repo_plugin) {
+                            if (is_multisite() && !current_user_can('manage_network_plugins')) {
+                                // Subsite users don't have popup permission, so redirect to WP.org
+                                $details_url = 'https://wordpress.org/plugins/' . $slug . '/';
+                                $details_class = '';
+                                $details_target = '_blank';
+                                $details_rel = ' rel="noopener noreferrer"';
+                            } else {
+                                // Super admin or main site will use Thickbox popup
+                                $plugin_install_endpoint = is_multisite() ? network_admin_url('plugin-install.php') : admin_url('plugin-install.php');
+                                $details_url = wp_nonce_url(
+                                    add_query_arg(
+                                        array(
+                                            'tab' => 'plugin-information',
+                                            'plugin' => $slug,
+                                            'TB_iframe' => 'true',
+                                            'width' => 772,
+                                            'height' => 619,
+                                        ),
+                                        $plugin_install_endpoint
+                                    ),
+                                    'plugin-information_' . $slug
+                                );
+                                $details_class = 'thickbox open-plugin-details-modal';
+                                $details_target = '_self';
+                                $details_rel = '';
+                            }
+                        } else {
+                            $details_url = $pro_detail;
+                            $details_class = '';
+                            $details_target = '_blank';
+                            $details_rel = ' rel="noopener noreferrer"';
+                        }
 
                         // Plugin Card Output
                         printf(
@@ -194,7 +231,7 @@ if (!class_exists('WRCPT_Featured_Plugins')) {
                                 <div class="plugin-card-top">
                                     <div class="name column-name">
                                         <h3>
-                                            <a href="%2$s" class="%3$s" target="%4$s">%5$s
+                                            <a href="%2$s" class="%3$s" target="%4$s"%24$s>%5$s
                                                 <img src="%6$s" class="plugin-icon" alt="">
                                             </a>
                                         </h3>
@@ -202,16 +239,15 @@ if (!class_exists('WRCPT_Featured_Plugins')) {
                                     <div class="action-links">
                                         <ul class="plugin-action-buttons">
                                             <li>%7$s</li>
-                                            <li><a href="%8$s" class="button button-secondary button-small" target="_blank">%9$s</a></li>
-                                            <li><a href="%2$s" class="%3$s" target="%4$s">%10$s</a></li>
-                                            <hr><br>
-                                            <li><a href="%11$s" target="_blank">%12$s</a></li>
-                                            <li><a href="%13$s" class="button button-secondary button-small" target="_blank">%14$s</a></li>
+                                            <li><a href="%8$s" class="button button-secondary button-small" target="_blank" rel="noopener noreferrer">%9$s</a></li>
+                                            <li class="wrcpt-action-separator"><a href="%2$s" class="%3$s" target="%4$s"%24$s>%10$s</a></li>
+                                            <li><a href="%11$s" target="_blank" rel="noopener noreferrer">%12$s</a></li>
+                                            <li><a href="%13$s" class="button button-secondary button-small" target="_blank" rel="noopener noreferrer">%14$s</a></li>
                                         </ul>
                                     </div>
                                     <div class="desc column-description">
                                         <p>%15$s</p>
-                                        <p class="authors">' . esc_html__('By', 'wrc-pricing-tables') . ' <a href="%16$s">%17$s</a></p>
+                                        <p class="authors">' . esc_html__('By', 'wrc-pricing-tables') . ' <a href="%16$s" target="_blank" rel="noopener noreferrer">%17$s</a></p>
                                     </div>
                                 </div>
                                 <div class="plugin-card-bottom">
@@ -241,9 +277,9 @@ if (!class_exists('WRCPT_Featured_Plugins')) {
                             esc_html__('View Demo', 'wrc-pricing-tables'),
                             esc_html__('More Details', 'wrc-pricing-tables'),
                             !empty($pro_detail) ? esc_url($pro_detail) : '#',
-                            !empty($pro_detail) ? esc_html__('Pro Details', 'wrc-pricing-tables') : 'Coming Soon',
+                            !empty($pro_detail) ? esc_html__('Pro Details', 'wrc-pricing-tables') : esc_html__('Coming Soon', 'wrc-pricing-tables'),
                             !empty($pro_demo) ? esc_url($pro_demo) : '#',
-                            !empty($pro_demo) ? esc_html__('Pro Demo', 'wrc-pricing-tables') : 'Coming Soon',
+                            !empty($pro_demo) ? esc_html__('Pro Demo', 'wrc-pricing-tables') : esc_html__('Coming Soon', 'wrc-pricing-tables'),
                             esc_html($plugin_description),
                             esc_url($plugin_author_url),
                             esc_html($plugin_author),
@@ -252,7 +288,8 @@ if (!class_exists('WRCPT_Featured_Plugins')) {
                             esc_html($plugin_last_updated),
                             esc_html($plugin_active_installations),
                             esc_attr($plugin_compatibility['class']),
-                            esc_html($plugin_compatibility['text'])
+                            esc_html($plugin_compatibility['text']),
+                            $details_rel
                         );
                     }
                 }

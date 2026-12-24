@@ -13,7 +13,7 @@
  * All AJAX-driven option updates from the admin settings page interact through
  * the methods provided in this class.
  * 
- * @package WRC Pricing Tables v2.7.1 - 11 June, 2026
+ * @package WRC Pricing Tables v2.8.0 - 24 December, 2026
  * @link https://www.realwebcare.com/
  */
 
@@ -29,28 +29,28 @@ if (!class_exists('WRCPT_Process_Options')) {
 		public function __construct()
 		{
 			// Adding pricing tables features
-			add_action( 'wp_ajax_nopriv_wrcpt_add_package_features', array( $this, 'wrcpt_add_package_features' ) );
 			add_action( 'wp_ajax_wrcpt_add_package_features', array( $this, 'wrcpt_add_package_features' ) );
 
 			// Updating pricing tables features
-			add_action( 'wp_ajax_nopriv_wrcpt_update_package_features', array( $this, 'wrcpt_update_package_features' ) );
 			add_action( 'wp_ajax_wrcpt_update_package_features', array( $this, 'wrcpt_update_package_features' ) );
 
 			// Deleting a pricing table
-			add_action( 'wp_ajax_nopriv_wrcpt_delete_pricing_table', array( $this, 'wrcpt_delete_pricing_table' ) );
 			add_action( 'wp_ajax_wrcpt_delete_pricing_table', array( $this, 'wrcpt_delete_pricing_table' ) );
 
+			// Bulk deleting multiple pricing tables
+			add_action( 'wp_ajax_wrcpt_bulk_delete_pricing_tables', array( $this, 'wrcpt_bulk_delete_pricing_tables' ) );
+
 			// Updating pricing columns
-			add_action( 'wp_ajax_nopriv_wrcpt_update_pricing_package', array( $this, 'wrcpt_update_pricing_package' ) );
 			add_action( 'wp_ajax_wrcpt_update_pricing_package', array( $this, 'wrcpt_update_pricing_package' ) );
 
 			// Regenerate Shortcode IDs
-			add_action( 'wp_ajax_nopriv_wrcpt_regenerate_shortcode', array( $this, 'wrcpt_regenerate_shortcode' ) );
 			add_action( 'wp_ajax_wrcpt_regenerate_shortcode', array( $this, 'wrcpt_regenerate_shortcode' ) );
 
 			// Remove unnecessary package options
-			add_action( 'wp_ajax_nopriv_wrcpt_unuseful_package_options', array( $this, 'wrcpt_unuseful_package_options' ) );
 			add_action( 'wp_ajax_wrcpt_unuseful_package_options', array( $this, 'wrcpt_unuseful_package_options' ) );
+
+			// Live toggle table visibility (enable/disable)
+			add_action( 'wp_ajax_wrcpt_toggle_table_visibility', array( $this, 'wrcpt_toggle_table_visibility' ) );
 		}
 
 		/**
@@ -103,36 +103,46 @@ if (!class_exists('WRCPT_Process_Options')) {
 			// Check permissions and nonce
 			if ($this->wrcpt_check_permissions_and_nonce()) {
 				$fn = 1;
-		
+				$allowed_types   = array('text', 'check');
 				$package_feature = isset($_POST['package_feature']) ? sanitize_key(wp_unslash($_POST['package_feature'])) : '';
-				$feature_type = isset($_POST['feature_type']) ? array_map('sanitize_text_field', wp_unslash($_POST['feature_type'])) : array();
+				$pricing_table   = isset($_POST['pricing_table']) ? sanitize_text_field(wp_unslash($_POST['pricing_table'])) : '';
+				$feature_type    = isset($_POST['feature_type']) && is_array($_POST['feature_type']) ? array_values(array_map('sanitize_text_field', wp_unslash($_POST['feature_type']))) : array();
+				$saved_features  = array();
 		
-				if($package_feature) {
-					if (isset($_POST['feature_name']) && is_array($_POST['feature_name'])) {
-						$feature_name_input = wp_unslash($_POST['feature_name']); // Unslash before use
-						$feature_name = array();
-		
-						foreach($feature_name_input as $key => $feature) {
-							if($feature) {
-								$feature_name['fitem' . $fn] = sanitize_text_field($feature);
-								$feature_name['ftype' . $fn] = isset($feature_type[$key]) ? $feature_type[$key] : '';
-								$fn++;
-							} else {
-								$feature_name['fitem'.$fn] = '';
-								$feature_name['ftype'.$fn] = '';
-								$fn++;
-							}
+				if ($package_feature && isset($_POST['feature_name']) && is_array($_POST['feature_name'])) {
+					$feature_name_input = array_values(wp_unslash($_POST['feature_name']));
+					$feature_name       = array();
+	
+					foreach ($feature_name_input as $key => $feature) {
+						$sanitized_name = sanitize_text_field($feature);
+						if ($sanitized_name === '') {
+							continue;
 						}
+						$type_candidate = isset($feature_type[$key]) ? $feature_type[$key] : 'text';
+						$valid_type     = in_array($type_candidate, $allowed_types, true) ? $type_candidate : 'text';
+						$feature_name['fitem' . $fn] = $sanitized_name;
+						$feature_name['ftype' . $fn] = $valid_type;
+						$saved_features[] = array(
+							'index'      => $fn,
+							'orig_index' => 0,
+							'name'       => $sanitized_name,
+							'type'       => $valid_type,
+						);
+						$fn++;
+					}
+					if (!empty($feature_name)) {
 						add_option($package_feature, $feature_name);
 					}
 				}
+				wp_send_json_success(array(
+					'message'       => __('Features added successfully!', 'wrc-pricing-tables'),
+					'pricing_table' => $pricing_table,
+					'features'      => $saved_features,
+					'action'        => 'added',
+				));
 			} else {
-				// Nonce verification failed, handle the error
-				wp_send_json_error(array('message' => 'Nonce verification failed'));
-				// Display an error message or handle the case where permissions and nonce check failed
-				wp_die(esc_html__('You do not have sufficient permissions to access this page, or the nonce verification failed.', 'wrc-pricing-tables'));
+				wp_send_json_error(array('message' => __('Nonce verification failed.', 'wrc-pricing-tables')));
 			}
-			wp_die();
 		}
 
 		/**
@@ -146,77 +156,124 @@ if (!class_exists('WRCPT_Process_Options')) {
 				$fn = 1; $count_item = 0;
 				// $_POST = filter_input_array(INPUT_POST, FILTER_SANITIZE_STRING);
 		
-				$feature_type = isset($_POST['feature_type']) ? array_map('sanitize_text_field', wp_unslash($_POST['feature_type'])) : array();
-				$package_feature = isset($_POST['package_feature']) ? sanitize_key($_POST['package_feature']) : '';
+				$allowed_types = array('text', 'check');
+				$feature_type  = isset($_POST['feature_type']) && is_array($_POST['feature_type']) ? array_values(array_map('sanitize_text_field', wp_unslash($_POST['feature_type']))) : array();
+				$package_feature = isset($_POST['package_feature']) ? sanitize_key(wp_unslash($_POST['package_feature'])) : '';
 		
 				$pricing_table = isset($_POST['pricing_table']) ? sanitize_text_field(wp_unslash($_POST['pricing_table'])) : '';
 		
 				$feature_lists = get_option($package_feature, 'default_value');
 		
-				if ( $feature_lists !== 'default_value' ) {
-					$featureNum = count($feature_lists)/2;
+				if ( is_array($feature_lists) ) {
+					$featureNum = count($feature_lists) / 2;
 				} else {
 					$featureNum = 0;
 				}
 		
-				$package_lists = get_option($pricing_table);
-				$packageOptions = explode(', ', $package_lists);
+				$package_lists  = (string) get_option($pricing_table, '');
+				$packageOptions = $package_lists !== '' ? explode(', ', $package_lists) : array();
 		
-				if(isset($_POST['feature_name'])) { $count_item = count($_POST['feature_name']); }
+				$raw_names   = isset($_POST['feature_name']) && is_array($_POST['feature_name']) ? array_values(wp_unslash($_POST['feature_name'])) : array();
+				$orig_index  = isset($_POST['feature_orig_index']) && is_array($_POST['feature_orig_index']) ? array_values(array_map('absint', wp_unslash($_POST['feature_orig_index']))) : array();
+				$count_item  = count($raw_names);
 		
-				if($count_item > 0) {
-					$feature_value = isset($_POST['feature_value']) ? array_map('sanitize_text_field', wp_unslash($_POST['feature_value'])) : array();
-					$tooltips = isset($_POST['tooltips']) ? array_map('sanitize_text_field', wp_unslash($_POST['tooltips'])) : array();
-		
-					$sn = 0; $fd = 1;
-
-					// Re-index array manually to avoid empty/deleted indexes causing undefined offsets
-					$feature_name = array();
-					$valid_features = array();
-					
-					foreach($_POST['feature_name'] as $key => $feature) {
-						if(!empty($feature)) {
-							$valid_features[$key] = $feature;
-						}
+				if ($count_item > 0) {
+					// Snapshot existing column data before rewriting indices so reordering/editing never wipes values.
+					$old_package_items = array();
+					foreach ($packageOptions as $option) {
+						$old_item = get_option($option);
+						$old_package_items[$option] = is_array($old_item) ? $old_item : array();
 					}
 
-					foreach($valid_features as $key => $feature) {
-						$feature_name['fitem' . $fn] = sanitize_text_field($feature);
-						$feature_name['ftype' . $fn] = isset($feature_type[$key]) ? sanitize_text_field($feature_type[$key]) : 'text';
-						$fn++;
+					$feature_name     = array();
+					$saved_features   = array();
+					$updated_packages = $old_package_items;
+					$fd = 1;
 
-						foreach($packageOptions as $item => $option) {
-							$packageItem = get_option($option);
-							if(is_array($feature_lists) && array_key_exists($key, $feature_lists)) {
-								$packageItem['fitem'.$fd] = isset($feature_value[$sn]) ? sanitize_text_field($feature_value[$sn]) : '';
-								$packageItem['tip'.$fd] = isset($tooltips[$sn]) ? sanitize_text_field($tooltips[$sn]) : '';
-								update_option($option, $packageItem);
+					foreach ($raw_names as $idx => $feature) {
+						$sanitized_name = sanitize_text_field($feature);
+						if ($sanitized_name === '') {
+							continue;
+						}
+
+						$type_candidate = isset($feature_type[$idx]) ? $feature_type[$idx] : 'text';
+						$valid_type     = in_array($type_candidate, $allowed_types, true) ? $type_candidate : 'text';
+
+						$feature_name['fitem' . $fd] = $sanitized_name;
+						$feature_name['ftype' . $fd] = $valid_type;
+
+						$orig_idx = isset($orig_index[$idx]) ? $orig_index[$idx] : 0;
+
+						$saved_features[] = array(
+							'index'      => $fd,
+							'orig_index' => $orig_idx,
+							'name'       => $sanitized_name,
+							'type'       => $valid_type,
+						);
+
+						foreach ($packageOptions as $option) {
+							$old_item = $old_package_items[$option];
+							if ($orig_idx > 0 && isset($old_item['fitem' . $orig_idx])) {
+								$updated_packages[$option]['fitem' . $fd] = $old_item['fitem' . $orig_idx];
+								$updated_packages[$option]['tip' . $fd]   = isset($old_item['tip' . $orig_idx]) ? $old_item['tip' . $orig_idx] : '';
+								if (isset($old_item['fitem' . $orig_idx . 'c'])) {
+									$updated_packages[$option]['fitem' . $fd . 'c'] = $old_item['fitem' . $orig_idx . 'c'];
+								}
+							} elseif ($orig_idx > 0) {
+								$updated_packages[$option]['fitem' . $fd] = '';
+								$updated_packages[$option]['tip' . $fd]   = isset($old_item['tip' . $orig_idx]) ? $old_item['tip' . $orig_idx] : '';
 							} else {
-								$packageItem['fitem' . $fd] = '';
-								$packageItem['tip' . $fd] = '';
-								update_option($option, $packageItem);
+								$updated_packages[$option]['fitem' . $fd] = ($valid_type === 'check') ? 'cross' : '';
+								$updated_packages[$option]['tip' . $fd]   = '';
 							}
 						}
-						$sn++; // Increment outside packageOptions loop, inside valid_features loop
+
 						$fd++;
 					}
-					update_option($package_feature, $feature_name);
-				} else {
-					$feature_name = array('');
-					delete_option($package_feature);
-				}
-				foreach($packageOptions as $key => $option) {
-					$packageItem = get_option($option);
-					for($i = 1; $i <= $featureNum; $i++) {
-						if($i > $count_item) {
-							$feature_key = 'fitem'.$i;
-							$tip_key = 'tip'.$i;
-							unset($packageItem[$feature_key]);
-							unset($packageItem[$tip_key]);
-							update_option($option, $packageItem);
-						}
+
+					$saved_count = $fd - 1;
+					if ($saved_count > 0) {
+						update_option($package_feature, $feature_name);
+					} else {
+						delete_option($package_feature);
 					}
-					$i = 1;
+
+					foreach ($packageOptions as $option) {
+						$packageItem = $updated_packages[$option];
+						for ($i = $saved_count + 1; $i <= $featureNum; $i++) {
+							unset($packageItem['fitem' . $i]);
+							unset($packageItem['fitem' . $i . 'c']);
+							unset($packageItem['tip' . $i]);
+						}
+						update_option($option, $packageItem);
+					}
+
+					wp_send_json_success(array(
+						'message'       => __('Features updated successfully!', 'wrc-pricing-tables'),
+						'pricing_table' => $pricing_table,
+						'features'      => $saved_features,
+						'action'        => 'updated',
+					));
+				} else {
+					delete_option($package_feature);
+					foreach ($packageOptions as $option) {
+						$packageItem = get_option($option);
+						if (!is_array($packageItem)) {
+							continue;
+						}
+						for ($i = 1; $i <= $featureNum; $i++) {
+							unset($packageItem['fitem' . $i]);
+							unset($packageItem['fitem' . $i . 'c']);
+							unset($packageItem['tip' . $i]);
+						}
+						update_option($option, $packageItem);
+					}
+					wp_send_json_success(array(
+						'message'       => __('Features updated successfully!', 'wrc-pricing-tables'),
+						'pricing_table' => $pricing_table,
+						'features'      => array(),
+						'action'        => 'updated',
+					));
 				}
 			} else {
 				// Nonce verification failed, handle the error
@@ -285,70 +342,108 @@ if (!class_exists('WRCPT_Process_Options')) {
 		}
 
 		/**
+		 * Helper: Safely deletes one or more pricing tables (whitelisted against packageTables)
+		 * along with all linked packageOptions*, _feature, and _option rows.
+		 *
+		 * @param array $target_slugs Sanitized table slugs requested for deletion.
+		 * @return array{deleted_count:int,deleted_tables:array<int,string>,remaining:int}
+		 */
+		private function wrcpt_delete_tables_by_slugs(array $target_slugs): array {
+			$raw_tables = (string) get_option('packageTables', '');
+			$raw_ids    = (string) get_option('packageIDs', '');
+
+			$table_lists = $raw_tables !== '' ? array_values(array_filter(array_map('trim', explode(', ', $raw_tables)))) : array();
+			$id_lists    = $raw_ids !== '' ? array_values(array_filter(array_map('trim', explode(', ', $raw_ids)))) : array();
+
+			$target_lookup    = array_fill_keys(array_filter($target_slugs), true);
+			$remaining_tables = array();
+			$remaining_ids    = array();
+			$deleted_tables   = array();
+
+			foreach ($table_lists as $idx => $slug) {
+				$table_id = isset($id_lists[$idx]) ? $id_lists[$idx] : (string) ($idx + 1);
+				if (isset($target_lookup[$slug])) {
+					$package_lists = get_option($slug);
+					if (is_string($package_lists) && $package_lists !== '') {
+						$table_packages = array_filter(array_map('trim', explode(', ', $package_lists)));
+						foreach ($table_packages as $package) {
+							delete_option($package);
+						}
+					}
+					delete_option($slug);
+					delete_option($slug . '_feature');
+					delete_option($slug . '_option');
+					$deleted_tables[] = $slug;
+				} else {
+					$remaining_tables[] = $slug;
+					$remaining_ids[]    = $table_id;
+				}
+			}
+
+			if (empty($remaining_tables)) {
+				delete_option('packageTables');
+				delete_option('packageCount');
+				delete_option('packageIDs');
+				delete_option('IDsCount');
+			} elseif (!empty($deleted_tables)) {
+				update_option('packageTables', implode(', ', $remaining_tables));
+				update_option('packageIDs', implode(', ', $remaining_ids));
+			}
+
+			return array(
+				'deleted_count'  => count($deleted_tables),
+				'deleted_tables' => $deleted_tables,
+				'remaining'      => count($remaining_tables),
+			);
+		}
+
+		/**
 		 * Deleting a pricing table
 		 * 
 		 * @return void
 		 */
 		public function wrcpt_delete_pricing_table() {
-			// Check permissions and nonce
-			if($this->wrcpt_check_permissions_and_nonce()) {
-				// Validate and sanitize the input
-				$pricing_table = isset( $_POST['packtable'] ) ? sanitize_text_field( wp_unslash($_POST['packtable']) ) : '';
-		
-				// Check if the selected table is not empty
-				if ( ! empty( $pricing_table ) ) {
-					$package_table_lists = get_option('packageTables');
-					$package_id_lists = get_option('packageIDs');
-		
-					$package_lists = get_option($pricing_table);
-					if(isset($package_lists)) {
-						if($package_lists) {
-							$table_packages = explode(', ', $package_lists);
-							foreach($table_packages as $package) {
-								delete_option($package);
-							}
-						}
-						delete_option($pricing_table);
-					}
-		
-					$package_feature_lists = get_option($pricing_table.'_feature');
-					$package_option_lists = get_option($pricing_table.'_option');
-		
-					if(isset($package_feature_lists)) {
-						delete_option($pricing_table.'_feature');
-					}
-					if(isset($package_option_lists)) {
-						delete_option($pricing_table.'_option');
-					}
-		
-					$package_table_lists = explode(', ', $package_table_lists);
-					$package_id_lists = explode(', ', $package_id_lists);
-		
-					$key = array_search($pricing_table, $package_table_lists);
-		
-					if ($key !== false) {
-						$package_table_diff = array_diff($package_table_lists, array($pricing_table));
-						$new_package_table_lists = implode(', ', $package_table_diff);
-						unset($package_id_lists[$key]);
-						$new_package_id_lists = implode(', ', $package_id_lists);
-						update_option('packageTables', $new_package_table_lists);
-						update_option('packageIDs', $new_package_id_lists);
-					} else {
-						delete_option('packageTables');
-						delete_option('packageCount');
-						delete_option('packageIDs');
-						delete_option('IDsCount');
-					}
+			if ($this->wrcpt_check_permissions_and_nonce()) {
+				$pricing_table = isset($_POST['packtable']) ? sanitize_text_field(wp_unslash($_POST['packtable'])) : '';
+				if ($pricing_table !== '') {
+					$result = $this->wrcpt_delete_tables_by_slugs(array($pricing_table));
+					wp_send_json_success($result);
 				}
-				// Send response and terminate
-				wp_send_json_success();
+				wp_send_json_error(array('message' => __('No pricing table specified.', 'wrc-pricing-tables')));
 			} else {
-				// Nonce verification failed, handle the error
-				wp_send_json_error(array('message' => 'Nonce verification failed'));
-				// Display an error message or handle the case where permissions and nonce check failed
-				wp_die(esc_html__('You do not have sufficient permissions to access this page, or the nonce verification failed.', 'wrc-pricing-tables'));
+				wp_send_json_error(array('message' => __('Nonce verification failed.', 'wrc-pricing-tables')));
 			}
-			wp_die();
+		}
+
+		/**
+		 * Bulk deleting multiple selected pricing tables via AJAX.
+		 *
+		 * @return void
+		 */
+		public function wrcpt_bulk_delete_pricing_tables(): void {
+			if (!$this->wrcpt_check_permissions_and_nonce()) {
+				wp_send_json_error(array('message' => __('You do not have permission or nonce verification failed.', 'wrc-pricing-tables')));
+			}
+
+			$raw_tables = isset($_POST['packtables']) && is_array($_POST['packtables'])
+				? array_map('sanitize_text_field', wp_unslash($_POST['packtables']))
+				: array();
+			$raw_tables = array_values(array_unique(array_filter($raw_tables)));
+
+			if (empty($raw_tables)) {
+				wp_send_json_error(array('message' => __('Please select at least one pricing table to delete.', 'wrc-pricing-tables')));
+			}
+
+			$result        = $this->wrcpt_delete_tables_by_slugs($raw_tables);
+			$deleted_count = $result['deleted_count'];
+
+			if ($deleted_count < 1) {
+				wp_send_json_error(array('message' => __('Selected pricing tables could not be found.', 'wrc-pricing-tables')));
+			}
+
+			/* translators: %d: Number of deleted pricing tables */
+			$result['message'] = sprintf(_n('%d pricing table deleted.', '%d pricing tables deleted.', $deleted_count, 'wrc-pricing-tables'), $deleted_count);
+			wp_send_json_success($result);
 		}
 
 		/**
@@ -461,6 +556,7 @@ if (!class_exists('WRCPT_Process_Options')) {
 					'templ' => 'template', 'cwidth' => 'container_width', 'maxcol' => 'max_column', 'colgap' => 'column_space', 'capwidth' => 'cap_column_width', 'ctsize' => 'caption_size', 'cftsize' => 'cap_feat_size', 'tbody' => 'title_body', 'tsize' => 'title_size', 'pbody' => 'price_body', 'psbig' => 'price_size_big', 'pssmall' => 'price_size_small', 'ftbody' => 'feature_body', 'ftsize' => 'feature_text_size', 'btbody' => 'button_body', 'bwidth' => 'button_width', 'bheight' => 'button_height', 'btsize' => 'button_text_size', 'rtsize' => 'ribbon_text_size', 'ttwidth' => 'tooltip_width', 'ptntext' => 'ptn_font_color', 'ptatext' => 'pta_font_color', 'ptsptext' => 'ptsp_font_color', 'cscolor' => 'col_shad_color', 'cshcolor' => 'col_shad_hover_color', 'ftdir' => 'feature_align'
 				);
 		
+				$optionValue_text = array();
 				foreach($package_text_values as $key => $value) {
 					if( isset( $_POST[$value] ) ) {
 						$optionValue_text[$key] = sanitize_text_field( wp_unslash($_POST[$value]) );
@@ -502,12 +598,8 @@ if (!class_exists('WRCPT_Process_Options')) {
 		
 				update_option($table_option, $optionValue);
 		
-				if (isset($_POST['pricing_packages'])) {
-					$sanitized_pricing_packages = array_map('sanitize_text_field', wp_unslash($_POST['pricing_packages']));
-					$this->wrcpt_delete_pricing_packages($pricing_table, $sanitized_pricing_packages);
-				} else {
-					$this->wrcpt_delete_pricing_packages($pricing_table, ''); // Provide a default value if $_POST['pricing_packages'] is not set
-				}
+				$old_table_lists_raw = (string) get_option($pricing_table, '');
+				$old_table_options   = $old_table_lists_raw !== '' ? array_filter(array_map('trim', explode(', ', $old_table_lists_raw))) : array();
 		
 				$package_id = isset($_POST['package_id']) ? array_map('sanitize_text_field', wp_unslash($_POST['package_id'])) : array();
 				$order_id = isset($_POST['order_id']) ? array_map('sanitize_text_field', wp_unslash($_POST['order_id'])) : array();
@@ -525,36 +617,48 @@ if (!class_exists('WRCPT_Process_Options')) {
 				$table_feature = $pricing_table.'_feature';
 		
 				$feature_items = get_option($table_feature);
+				$feature_items = is_array($feature_items) ? $feature_items : array();
+				$package_order = array();
+				$saved_columns = array();
 		
-				if(isset($_POST['pricing_packages'])) {
+				if(isset($_POST['pricing_packages']) && is_array($_POST['pricing_packages'])) {
 					foreach($_POST['pricing_packages'] as $key => $package) {
-						$vl =1;  $fk = 1; $packVal = array();
-						$poptionName = 'packageOptions' . sanitize_text_field($package_id[$key]);
+						$vl = 1; $fk = 1; $packVal = array();
+						$packageOptions_text = array();
+						$feature_value       = array();
+						$tooltips            = array();
+						$raw_pid             = isset($package_id[$key]) ? absint($package_id[$key]) : 0;
+						$poptionName         = $raw_pid > 0 ? 'packageOptions' . $raw_pid : '';
 		
-						if(get_option($poptionName) !== null && !empty(get_option($poptionName))) {
-							$packVal = get_option($poptionName);
+						if($poptionName !== '') {
+							$existing_pack = get_option($poptionName);
+							if(is_array($existing_pack) && !empty($existing_pack)) {
+								$packVal = $existing_pack;
+							}
 						}
 		
-						if($packVal['type'] == $package_type[$key]) {
-							$optionName = 'packageOptions' . sanitize_text_field($package_id[$key]);
-							$order_id[$key] = $key+1;
+						// Section 6.3: Update existing columns in place even when package_type (label) changes.
+						if($raw_pid > 0 && !empty($packVal)) {
+							$optionName     = $poptionName;
+							$order_id[$key] = $key + 1;
 						} else {
-							delete_option( $poptionName );
-							$package_lists = get_option($pricing_table);
-							$optionName = $this->wrcpt_update_pricing_table($pricing_table, $package_lists);
-							$package_id[$key] = get_option('packageCount');
-							$order_id[$key] = $key+1;
+							$package_lists    = get_option($pricing_table);
+							$optionName       = $this->wrcpt_update_pricing_table($pricing_table, $package_lists);
+							$package_id[$key] = absint(get_option('packageCount'));
+							$order_id[$key]   = $key + 1;
 						}
 						$package_order[] = $optionName;
+						$saved_columns[] = array(
+							'pid'         => absint($package_id[$key]),
+							'option_name' => $optionName,
+						);
 		
 						foreach($feature_items as $fkey => $item) {
 							if($fkey == 'fitem'.$fk) {
-								if($feature_items['ftype'.$fk] == 'text') {
-									if($package_features[$fc]) {
-										$feature_value[$fkey] = sanitize_text_field(wp_unslash($package_features[$fc]));
-									}
-									else { $feature_value[$fkey] = ''; }
-								} elseif($feature_items['ftype'.$fk] == 'check') {
+								$ftype_val = isset($feature_items['ftype'.$fk]) ? $feature_items['ftype'.$fk] : 'text';
+								if($ftype_val == 'text') {
+									$feature_value[$fkey] = isset($package_features[$fc]) ? sanitize_text_field($package_features[$fc]) : '';
+								} elseif($ftype_val == 'check') {
 									if(array_key_exists('ftype'.$cf, $package_features)) {
 										$feature_value[$fkey] = 'tick';
 										$cf++; $fc--;
@@ -564,11 +668,8 @@ if (!class_exists('WRCPT_Process_Options')) {
 										$cf++; $fc--;
 									}
 								} else {
-									if($package_features[$fc]) {
-										$feature_value[$fkey] = sanitize_text_field(wp_unslash($package_features[$fc]));
-										$fc++;
-									}
-									else { $feature_value[$fkey] = ''; $fc++; }
+									$feature_value[$fkey] = isset($package_features[$fc]) ? sanitize_text_field($package_features[$fc]) : '';
+									$fc++;
 									if(array_key_exists('ftype'.$cf, $package_features)) {
 										$feature_value[$fkey.'c'] = 'tick';
 										$cf++; $fc--;
@@ -579,13 +680,8 @@ if (!class_exists('WRCPT_Process_Options')) {
 									}
 								}
 								if($package_tooltips) {
-									if($package_tooltips[$tc]) {
-										$tooltips['tip' . $vl] = sanitize_text_field(wp_unslash($package_tooltips[$tc]));
-										$vl++;
-									} else {
-										$tooltips['tip'.$vl] = '';
-										$vl++;
-									}
+									$tooltips['tip' . $vl] = isset($package_tooltips[$tc]) ? sanitize_text_field($package_tooltips[$tc]) : '';
+									$vl++;
 								}
 								$fc++; $tc++;
 							} else { 
@@ -599,12 +695,13 @@ if (!class_exists('WRCPT_Process_Options')) {
 						}
 		
 						foreach($package_text_options as $pkey => $value) {
-							if( isset( $_POST[$value] ) ) {
-								$packValue = isset($_POST[$value]) ? array_map('wp_unslash', wp_unslash($_POST[$value])) : array();
+							if( isset( $_POST[$value] ) && is_array($_POST[$value]) ) {
+								$packValue = wp_unslash($_POST[$value]);
+								$val_item  = isset($packValue[$key]) ? $packValue[$key] : '';
 								if($pkey == 'blink') {
-									$packageOptions_text[$pkey] = esc_url_raw( $packValue[$key] );
+									$packageOptions_text[$pkey] = esc_url_raw( $val_item );
 								} else {
-									$packageOptions_text[$pkey] = sanitize_text_field($packValue[$key]);
+									$packageOptions_text[$pkey] = sanitize_text_field( $val_item );
 								}
 							}
 						}
@@ -617,13 +714,23 @@ if (!class_exists('WRCPT_Process_Options')) {
 				}
 				$table_lists = implode(', ', $package_order);
 				update_option($pricing_table, $table_lists);
+
+				// Section 6.3: Clean up any removed or orphaned packageOptions* rows immediately.
+				$orphaned_options = array_diff($old_table_options, $package_order);
+				foreach ($orphaned_options as $orphan_opt) {
+					if ($orphan_opt !== '') {
+						delete_option($orphan_opt);
+					}
+				}
+
+				wp_send_json_success(array(
+					'message'       => __('Update completed successfully!', 'wrc-pricing-tables'),
+					'pricing_table' => $pricing_table,
+					'columns'       => $saved_columns,
+				));
 			} else {
-				// Nonce verification failed, handle the error
-				wp_send_json_error(array('message' => 'Nonce verification failed'));
-				// Display an error message or handle the case where permissions and nonce check failed
-				wp_die(esc_html__('You do not have sufficient permissions to access this page, or the nonce verification failed.', 'wrc-pricing-tables'));
+				wp_send_json_error(array('message' => __('Nonce verification failed.', 'wrc-pricing-tables')));
 			}
-			wp_die();
 		}
 
 		/**
@@ -642,32 +749,20 @@ if (!class_exists('WRCPT_Process_Options')) {
 		
 			// Verify the nonce
 			if (!wp_verify_nonce($nonce, 'wrcpt_ajax_action_nonce')) {
-				wp_die('You do not have sufficient permissions to access this page.');
-				// Nonce verification failed, handle the error
-				wp_send_json_error(array('message' => 'Nonce verification failed'));
+				wp_send_json_error(array('message' => __('Nonce verification failed.', 'wrc-pricing-tables')));
 			}
 
-			$package_table = get_option('packageTables');
+			$package_table = (string) get_option('packageTables', '');
 			delete_option('packageIDs');
 			delete_option('IDsCount');
 		
-			$table_lists = explode(', ', $package_table);
-			$pack_id = 1;
-			$temp = '';
-			$id_count = count($table_lists);
-
-			foreach($table_lists as $key => $list) {
-				if($id_count > 1) {
-					$pricing_table_ids = $temp . $pack_id;
-					$temp = $pricing_table_ids . ', ';
-					$pack_id++;
-				} else {
-					$pricing_table_ids = $pack_id;
-				}
-			}
+			$table_lists       = $package_table !== '' ? array_filter(array_map('trim', explode(', ', $package_table))) : array();
+			$id_count          = count($table_lists);
+			$pricing_table_ids = $id_count > 0 ? implode(', ', range(1, $id_count)) : '';
 
 			add_option('packageIDs', $pricing_table_ids);
 			add_option('IDsCount', $id_count);
+			wp_send_json_success(array('ids' => $pricing_table_ids, 'count' => $id_count));
 		}
 
 		/**
@@ -694,30 +789,34 @@ if (!class_exists('WRCPT_Process_Options')) {
 		
 			// Verify the nonce
 			if (!wp_verify_nonce($nonce, 'wrcpt_ajax_action_nonce')) {
-				wp_die('You do not have sufficient permissions to access this page.');
-				// Nonce verification failed, handle the error
-				wp_send_json_error(array('message' => 'Nonce verification failed'));
+				wp_send_json_error(array('message' => __('Nonce verification failed.', 'wrc-pricing-tables')));
 			}
 
-			$package_table = get_option('packageTables');
-			$table_lists = explode(', ', $package_table);
-			$temp = ''; $pcount = 0;
+			global $wpdb;
+			$package_table       = (string) get_option('packageTables', '');
+			$table_lists         = $package_table !== '' ? array_filter(array_map('trim', explode(', ', $package_table))) : array();
+			$total_table_options = array();
+			$pcount              = 0;
 
-			foreach($table_lists as $table) :
-				$table_options = get_option($table);
-				$table_options_list = $temp . $table_options;
-				$temp = $table_options_list.', ';
-			endforeach;
+			foreach ($table_lists as $table) {
+				$table_options = (string) get_option($table, '');
+				if ($table_options !== '') {
+					$total_table_options = array_merge($total_table_options, array_filter(array_map('trim', explode(', ', $table_options))));
+				}
+			}
 
-			$total_table_options = explode(', ', $table_options_list);
+			$like = $wpdb->esc_like('packageOptions') . '%';
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			$option_names = $wpdb->get_col(
+				$wpdb->prepare("SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE %s", $like)
+			);
 
-			/* counting packageOptions1-100 to check
-			* if any unuseful package exist or not */
-			for($i = 1; $i <= 500; $i++) {
-				$package_option = 'packageOptions'.$i;
-				if(get_option($package_option) == true && !in_array($package_option, $total_table_options)) {
-					delete_option($package_option);
-					$pcount++; // Increment the count for each deleted package
+			if (is_array($option_names)) {
+				foreach ($option_names as $package_option) {
+					if (!in_array($package_option, $total_table_options, true)) {
+						delete_option($package_option);
+						$pcount++;
+					}
 				}
 			}
 
@@ -734,7 +833,41 @@ if (!class_exists('WRCPT_Process_Options')) {
 					)
 				);
 			}
-			// return $pcount; // Return the count after the loop completes
+		}
+
+		/**
+		 * Live AJAX toggle for a pricing table's visibility ('enable' => 'yes' | 'no').
+		 * Updates ONLY <table_slug>_option['enable'] without modifying any other setting.
+		 *
+		 * @return void
+		 */
+		public function wrcpt_toggle_table_visibility(): void {
+			if (!$this->wrcpt_check_permissions_and_nonce()) {
+				wp_send_json_error(array('message' => __('You do not have permission or nonce verification failed.', 'wrc-pricing-tables')));
+			}
+
+			$pricing_table = isset($_POST['packtable']) ? sanitize_text_field(wp_unslash($_POST['packtable'])) : '';
+			$enable_raw    = isset($_POST['enable']) ? sanitize_text_field(wp_unslash($_POST['enable'])) : 'no';
+			$enable_val    = ($enable_raw === 'yes') ? 'yes' : 'no';
+
+			$package_tables_raw = (string) get_option('packageTables', '');
+			$valid_tables       = $package_tables_raw !== '' ? array_map('trim', explode(', ', $package_tables_raw)) : array();
+
+			if ($pricing_table === '' || !in_array($pricing_table, $valid_tables, true)) {
+				wp_send_json_error(array('message' => __('Invalid pricing table specified.', 'wrc-pricing-tables')));
+			}
+
+			$option_key   = $pricing_table . '_option';
+			$table_option = get_option($option_key);
+			$table_option = is_array($table_option) ? $table_option : array();
+
+			$table_option['enable'] = $enable_val;
+			update_option($option_key, $table_option);
+
+			wp_send_json_success(array(
+				'packtable' => $pricing_table,
+				'enable'    => $enable_val,
+			));
 		}
 	}
 }

@@ -3,7 +3,7 @@
  * Generating preview of the pricing table in WP admin panel
  * to get an idea about how the table will look at front-end
  * 
- * @package WRC Pricing Tables v2.7.1 - 11 June, 2026
+ * @package WRC Pricing Tables v2.8.0 - 24 December, 2026
  * @link https://www.realwebcare.com/
  */
 if (!defined('ABSPATH')) {
@@ -17,7 +17,6 @@ if (!class_exists('WRCPT_Preview')) {
 
 		public function __construct()
 		{
-			add_action('wp_ajax_nopriv_wrcpt_view_pricing_packages', array($this, 'wrcpt_view_pricing_packages'));
 			add_action('wp_ajax_wrcpt_view_pricing_packages', array($this, 'wrcpt_view_pricing_packages'));
 		}
 
@@ -54,20 +53,46 @@ if (!class_exists('WRCPT_Preview')) {
 
 			// Verify the nonce
 			if (!wp_verify_nonce($nonce, 'wrcpt_ajax_action_nonce')) {
-				// Nonce verification failed, handle the error
-				wp_send_json_error(array('message' => 'Nonce verification failed'));
-				wp_die(esc_html__('You do not have sufficient permissions to access this page.', 'wrc-pricing-tables'));
+				wp_send_json_error(array('message' => __('Nonce verification failed.', 'wrc-pricing-tables')));
 			} else {
-				$pricing_table = isset($_POST['packtable']) ? sanitize_text_field(wp_unslash($_POST['packtable'])) : '';
-				$tableId = isset($_POST['tableid']) ? sanitize_text_field(wp_unslash($_POST['tableid'])) : '';
-				$package_lists = get_option($pricing_table);
-				$packageOptions = explode(', ', $package_lists);
-				$packageCount = intval(count($packageOptions)); ?>
-
-				<div id="tabledisplaydiv">
-					<h3><span id="editPackages" class="button button-large" onclick="wrcpteditpackages(<?php echo esc_attr($packageCount); ?>, '<?php echo esc_attr($pricing_table); ?>')"><?php esc_html_e('Edit Columns', 'wrc-pricing-tables'); ?></span>
-					</h3>
-					<?php echo do_shortcode('[wrc-pricing-table id="' . esc_attr($tableId) . '"]'); ?>
+				$pricing_table  = isset($_POST['packtable']) ? sanitize_text_field(wp_unslash($_POST['packtable'])) : '';
+				$tableId        = isset($_POST['tableid']) ? absint(wp_unslash($_POST['tableid'])) : 0;
+				$package_lists  = (string) get_option($pricing_table, '');
+				$packageOptions = $package_lists !== '' ? array_filter(array_map('trim', explode(', ', $package_lists))) : array();
+				$packageCount   = count($packageOptions);
+				$table_label    = ucwords(str_replace('_', ' ', $pricing_table));
+				?>
+				<div class="wrcpt-preview-modal-header">
+					<div class="wrcpt-preview-modal-title-wrap">
+						<h2 id="wrcpt-preview-modal-title" class="wrcpt-preview-modal-title">
+							<?php
+							/* translators: %s: Pricing table name */
+							printf(esc_html__('Preview: %s', 'wrc-pricing-tables'), esc_html($table_label));
+							?>
+						</h2>
+						<span class="wrcpt-preview-modal-meta">
+							<?php
+							/* translators: 1: Shortcode ID, 2: Number of columns */
+							printf(esc_html__('Shortcode: [wrc-pricing-table id="%1$d"] • %2$d columns', 'wrc-pricing-tables'), absint($tableId), absint($packageCount));
+							?>
+						</span>
+					</div>
+					<div class="wrcpt-preview-modal-actions">
+						<button type="button" class="button button-primary wrcpt-preview-edit-cols" data-pcount="<?php echo esc_attr($packageCount); ?>" data-table="<?php echo esc_attr($pricing_table); ?>">
+							<svg class="wrcpt-btn-svg-icon" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" focusable="false">
+								<path d="M12 20h9M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+							</svg>
+							<span><?php esc_html_e('Edit Columns', 'wrc-pricing-tables'); ?></span>
+						</button>
+						<button type="button" class="wrcpt-preview-modal-close" aria-label="<?php esc_attr_e('Close preview', 'wrc-pricing-tables'); ?>">
+							<span class="dashicons dashicons-no-alt" aria-hidden="true"></span>
+						</button>
+					</div>
+				</div>
+				<div class="wrcpt-preview-modal-body">
+					<div class="wrcpt-preview-stage">
+						<?php echo do_shortcode('[wrc-pricing-table id="' . absint($tableId) . '"]'); ?>
+					</div>
 				</div>
 				<?php
 				wp_die();

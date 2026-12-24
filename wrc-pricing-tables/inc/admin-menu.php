@@ -14,7 +14,7 @@
  *
  * Including other pages to make the plugin workable.
  * 
- * @package WRC Pricing Tables v2.7.1 - 11 June, 2026
+ * @package WRC Pricing Tables v2.8.0 - 24 December, 2026
  * @link https://www.realwebcare.com/
  */
 
@@ -60,8 +60,8 @@ if (!class_exists('WRCPT_Admin_Menu')) {
                 'manage_options',
                 'wrcpt-menu',
                 array($this, 'plugin_menu'),
-                WRCPT_PLUGIN_URL . 'assets/images/icon.png',
-                66
+                'none',
+                27
             );
 
             add_submenu_page(
@@ -85,7 +85,7 @@ if (!class_exists('WRCPT_Admin_Menu')) {
             add_submenu_page(
                 'wrcpt-menu',
                 'WRCPT Help',
-                __('Help', 'wrc-pricing-tables'),
+                __('Guide', 'wrc-pricing-tables'),
                 'manage_options',
                 'wrcpt-help',
                 array($this, 'guide_page')

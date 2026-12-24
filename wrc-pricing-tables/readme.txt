@@ -1,135 +1,121 @@
 === WRC Pricing Tables - Responsive CSS3 Pricing Tables ===
 Contributors: realwebcare
-Tags: responsive pricing table, pricing table, comparison table, price table, pricing
+Tags: pricing table, comparison table, responsive pricing table, elementor, gutenberg
 Requires at least: 5.2
-Tested up to: 7.0
-Stable Tag: 2.7.1
+Tested up to: 7.2
+Stable tag: 2.8.0
 Requires PHP: 7.4
 Donate link: https://item.realwebcare.com/checkout/buy/d18dfcb8-ea0d-40f6-ac66-c495d7c45f86
 License: GPLv2 or later
-License URI: http://www.gnu.org/licenses/gpl-2.0.html
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Responsive CSS3 pricing tables design to present features and prices of different products. Display pricing tables or comparison table by shortcode.
+Build responsive CSS3 pricing and comparison tables in WordPress. Display tables anywhere with our Elementor widget, Gutenberg block, or shortcode.
 
 == Description ==
 [FREE VERSION DEMO](https://www.realwebcare.com/demo/wordpress-responsive-css3-pricing-table-free/) | [PRO VERSION DEMO](https://www.realwebcare.com/demo/?product_id=wrc-pricing-tables-ultimate) | [EXPLORE PRO](https://www.realwebcare.com/item/wordpress-responsive-pricing-table-ultimate/) | [**TEST DRIVE PRO**](https://sandbox.realwebcare.com/sandbox-demo-creator-wrc-pricing-tables/)
 
-**Create Stunning Pricing Tables in Minutes - No Coding Required!**
+**Build Clean, Responsive Pricing Tables in Minutes. No Coding Needed.**
 
-WRC Pricing Tables is the ultimate WordPress plugin for effortlessly crafting beautiful, responsive pricing tables that drive conversions. With **22 professionally designed, ready-to-use templates** available instantly, you can launch eye-catching pricing displays with just one click. This plugin is perfect for SaaS products, memberships, service packages, and more!
+WRC Pricing Tables is a lightweight WordPress pricing table and comparison table plugin built for speed and ease of use. Start with **22 ready-made responsive templates**, customize your plans and features in an updated admin workspace, and place your tables anywhere using our **Elementor widget**, **Gutenberg block**, or **shortcode**.
 
-##Key Features That Set Your Pricing Apart:
+### Key Features
 
-✅ **22 Ready-to-Use Templates:** Choose from a diverse collection of modern designs that automatically adapt to all devices – no CSS knowledge needed!
+* **Elementor Widget & Gutenberg Block:** Insert saved pricing tables directly inside Elementor or the WordPress Block Editor (Block API v3), complete with live previews and per-instance layout overrides.
+* **22 Ready-to-Use Templates:** Pick from 22 responsive CSS3 designs that adapt cleanly to desktops, tablets, and phones without writing CSS.
+* **Flexible Display Layouts:** Present standalone product plans or turn on the caption column to build side-by-side comparison tables.
+* **Modern Admin Workspace:** Manage tables faster with a live Active/Inactive toggle switch, a 3-dot Action menu, Bulk Delete, a full-screen Preview modal, and a synced Edit Features modal.
+* **Unlimited Columns & Rows:** Add as many pricing columns and feature rows as you need, and reorder them by dragging and dropping.
+* **Interactive Visual Details:** Highlight key plans with ribbons, add helpful feature tooltips, pick from tick and cross icons, and style call-to-action buttons with hover effects.
+* **18-Color Picker Palette:** Match your site branding quickly using the extended WordPress color picker with 18 built-in color presets.
+* **Fast Frontend Loading:** Styles and HTTPS Google Fonts load only on pages where a pricing table is actually displayed.
 
-✅ **Flexible Display Options:** Showcase products individually or create powerful comparison tables to help customers make informed decisions.
+### Why Site Owners Pick WRC Pricing Tables
 
-✅ **Unlimited Customization:** Add as many features and pricing tiers as you need with our intuitive drag-and-drop interface.
+* **Mobile-Friendly Layouts:** Tables stay readable and balanced across all screen sizes.
+* **No Artificial Limits:** Create unlimited pricing tables, columns, and feature rows.
+* **Full-Screen Live Preview:** Check your 4, 5, or 6+ column tables in full width before publishing.
+* **Easy to Learn:** Clean menus, clear tooltips, and instant visual feedback make setup simple for beginners.
+* **WordPress 7.2 & PHP 8.x Ready:** Maintained for current WordPress and PHP releases with clean, secure code.
 
-✅ **Visual Enhancements:** Make tables pop with interactive elements:
- - Highlight special offers with ribbons
- - Add explanatory tooltips
- - Use clear ✔️/✖️ icons
- - Custom buttons with hover effects
+### Great Fit For
 
-✅ **Smart Color Control** Extended WordPress color picker with 18 vibrant presets lets you match any brand identity perfectly.
+* Web hosting and service packages
+* Digital product and plugin sellers
+* Agencies and freelancers
+* Membership and online course websites
+* Small businesses comparing service plans
 
-✅ **Performance Optimized** Lightweight code ensures your pricing tables load fast without slowing down your site.
-
-##Why Professionals Choose WRC Pricing Tables:
-
-✨ **Mobile-Ready Designs** – Flawless display and responsiveness on all devices.
-✨ **No Data Limits** – Enjoy unlimited rows and columns for detailed pricing presentation.
-✨ **Live Previews** – See your changes reflected instantly.
-✨ **Beginner Friendly** – The intuitive point-and-click setup makes table creation effortless.
-✨ **Professional Results** – Create enterprise-quality tables without the complexity.
-
-###Perfect For:
-✔ Digital product sellers
-✔ Service providers
-✔ Membership sites
-✔ SaaS companies
-✔ Agencies and freelancers
-
-**Install in seconds and create your first pricing table faster than you can make coffee!**
-
-**Pro Tip:**
-Make your `Recommended` package stand out automatically with our special column highlighting feature.
+**Tip:** Check the **Enlarge Column?** option on any package to make your `Recommended` plan stand out right away.
 
 = Watch Free Version Video Walkthrough =
 https://youtu.be/--th9eLIAH4
 
 <blockquote>
-<h3>Upgrade to Pro</h3>
-<p>Unlock the full potential with our premium version, offering an array of new CSS3 table designs, enhanced features, and extensive customization options, all accompanied by dedicated support.</p>
-<h4>Key features of the WRC Pricing Tables Ultimate:</h4>
+<h3>Upgrade to WRC Pricing Tables Ultimate</h3>
+<p>Need more design choices and advanced tools? The Pro version adds extra CSS3 templates, richer display controls, and priority support.</p>
+<h4>What You Get in WRC Pricing Tables Ultimate:</h4>
 <ul>
-<li>Access to <strong>60+ ready-made templates</strong>, enabling you to create stunning pricing tables instantly (Ultimate Version).</li>
-<li>Utilize <strong>Feature Categorization</strong> functionality to organize and highlight your product offerings effectively (Ultimate Version).</li>
-<li>Add <strong>Star Ratings</strong> to showcase customer reviews and ratings, building trust and credibility (Ultimate Version).</li>
-<li>Instantly make a <strong>copy</strong> of any existing pricing table, saving you time and effort.</li>
-<li>Easily <strong>import/export</strong> (backup) pricing tables between websites, simplifying the migration process.</li>
-<li>Seamless integration with <strong>PayPal</strong> buttons for convenient payment processing.</li>
-<li><strong>Pricing Toggles</strong> functionality allows users to switch between monthly-yearly pricing plans, currencies, or any other configurable option.</li>
-<li>Efficiently <strong>hide empty features</strong> or any specific sections of the pricing table to streamline the presentation.</li>
+<li><strong>60+ Ready-Made Templates:</strong> Launch new pricing designs faster with a large library of layouts.</li>
+<li><strong>Feature Categorization:</strong> Group long feature lists into clear sections so visitors can scan plans easily.</li>
+<li><strong>Star Ratings:</strong> Display ratings inside your columns to build buyer confidence.</li>
+<li><strong>One-Click Table Duplication:</strong> Copy any existing pricing table to reuse layouts and save setup time.</li>
+<li><strong>Import &amp; Export:</strong> Back up pricing tables or move them between WordPress sites in seconds.</li>
+<li><strong>PayPal Button Support:</strong> Connect pricing buttons directly to PayPal for quick checkout.</li>
+<li><strong>Pricing Toggles:</strong> Let visitors switch between monthly and yearly billing, currencies, or custom plan views.</li>
+<li><strong>Hide Empty Features &amp; Sections:</strong> Keep tables tidy by hiding unused rows or sections automatically.</li>
 </ul>
-<p>Ready to take your pricing tables to the next level? Explore the <a href="https://www.realwebcare.com/item/wordpress-responsive-pricing-table-ultimate/"><strong>Pro Version</strong></a> to discover the full range of premium features.</p>
+<p>Want to see everything included? Check out the <a href="https://www.realwebcare.com/item/wordpress-responsive-pricing-table-ultimate/"><strong>Pro Version</strong></a>.</p>
 </blockquote>
 
 
 [**Click to Watch Pro Version Walkthrough**](https://www.youtube.com/watch?v=iaAH_-iPO90)
 
-== More About WRC Pricing Tables ==
-### 1. Flexible Feature & Pricing Display:
-You have the flexibility to present the features and prices of your different products in two distinct ways:
+### More About WRC Pricing Tables
 
-– **Individual Feature Display**: Showcasing the features of each product separately. This allows you to provide a detailed breakdown of the offerings for your customers to compare and evaluate.
-   
-– **Comparison Pricing Tables**: Enable a side-by-side comparison of the features of each product. This format simplifies the decision-making process for your customers, helping them quickly identify the best fit for their requirements.
+#### 1. Flexible Feature & Pricing Display
+Present your plans in the layout that fits your offer best:
 
-### 2. Unlimited Rows and Columns:
-Unlock the potential of your pricing tables with the ability to seamlessly craft an unlimited number of feature rows and package columns. Our intuitive drag-and-drop sorting feature ensures you have complete control over their arrangement, making customization a breeze.
+* **Individual Feature Display:** List the features of each plan inside its own column for a clear breakdown.
+* **Comparison Pricing Tables:** Add a left-hand feature caption column so visitors can compare plans side by side and spot the right tier quickly.
 
-### 3. Dynamic Visuals & Interactive Elements
-Our plugin seamlessly integrates ribbons, tooltips, tick and cross icons, buttons, and much more. These enhancements not only boost the visual allure of your tables but also enrich their functionality, offering your users a dynamic and engaging experience.
+#### 2. Unlimited Rows & Columns
+Add as many feature rows and package columns as your offer requires. Drag and drop rows or columns to change their order anytime, or update features directly from the Edit Column screen using the Edit Features modal.
 
-### 4. Effortless Color Customization
-Match your brand's identity with our plugin's seamless integration with the WordPress default Color Picker. Enjoy an extended palette of 18 vibrant color options, an enhancement from the default 8, giving you the creative freedom to craft stunning and lively pricing tables that resonate perfectly with your business's branding.
+#### 3. Helpful Visual Details
+Use ribbons for featured plans, tooltips for extra context, tick and cross icons for quick scanning, and custom call-to-action buttons with secure `rel="noopener noreferrer"` support when opening links in a new tab.
 
-== Experience the Difference ==
-Try our plugin today and see how our modern data-handling approach can improve your site’s speed, reduce database clutter, and make managing pricing tables a breeze.
+#### 4. Simple Color Control
+Style every section with the built-in WordPress Color Picker, expanded from 8 default swatches to 18 preset colors so matching your website theme takes seconds.
 
-== Additional Features ==
-* **Perfect on Any Device:** Our tables adapt flawlessly to all screen sizes.
-* **User-Friendly:** It's designed for simplicity, so you can create tables effortlessly.
-* **Endless Color Possibilities:** Choose from an unlimited range of background colors.
-* **Limitless Rows & Columns:** Add as many as you need for detailed pricing.
-* **Full Customization:** Every element in your tables is adjustable through easy-to-navigate menus.
-* **Subtle Animations:** Enjoy smooth hover effects, like column enlargements and highlighted shadows.
-* **Template Switching:** Swap templates without losing any data or settings.
-* **Highlight Special Columns:** Make specific columns stand out with an enlarging effect.
-* **Hide, Don't Delete:** Conceal columns without deleting them, preserving your options.
-* **Shadow Control:** Set column shadows and customize their colors to match your style.
-* **Flexible Currency Placement:** Choose whether your currency appears on the right or left.
-* **Button Dimensions:** Customize button height, width, and appearance as needed.
-* **Auto Column Sizing:** Columns adjust automatically to optimize space usage.
-* **Sortable Content:** Users can easily sort columns and feature items.
-* **Stylish Tooltips & Ribbons:** Utilize CSS3 tooltips and ribbons for that extra flair.
-* **Checkmark/Cross Icons:** Add intuitive tick and cross icons to clarify options.
-* **Effortless Implementation:** Insert your pricing tables seamlessly with a shortcode.
-* **Universal Browser Support:** Compatibility with all major web browsers ensures a smooth experience for everyone.
+### Clean Data & Smooth Management
+Activate or pause any table with a single toggle switch, delete multiple unused tables in one step with Bulk Delete, and keep your database tidy with the built-in Optimize Pricing Tables tool.
+
+### Additional Features
+
+* **Responsive Across Devices:** Pricing and comparison tables adjust cleanly to desktop, tablet, and mobile screens.
+* **Multiple Ways to Embed:** Add tables with the Elementor widget, Gutenberg block, or `[wrc-pricing-table id="X"]` shortcode.
+* **Per-Instance Builder Overrides:** Override columns per row, container width, caption column, shadows, tooltips, ribbons, and link behavior per page in Elementor and Gutenberg without changing saved defaults.
+* **Bulk Delete & Live Toggle:** Turn tables active or inactive directly from the list page, or delete multiple tables at once.
+* **Template Switching:** Switch between all 22 templates without losing your saved pricing data.
+* **Highlight Special Columns:** Mark a recommended plan as an enlarged column, or turn on hover enlargement and column shadows across the table.
+* **Hide Instead of Delete:** Temporarily hide individual columns while keeping all entered details safe.
+* **Flexible Currency Placement:** Place currency symbols on either the left or right side of the price.
+* **Custom Button Controls:** Set button width, height, body height, colors, and new-tab behavior, or leave button text empty to hide the button row cleanly.
+* **Auto or Custom Column Spacing:** Let columns size automatically or enable custom column gaps and caption column width.
+* **Sortable Rows & Columns:** Reorder features and package columns easily via drag and drop.
+* **CSS3 Tooltips, Ribbons & Icons:** Add helpful tooltips, corner ribbons, and tick or cross icons for clear comparisons.
+* **Cross-Browser Support:** Works reliably across all modern web browsers.
 
 == Installation ==
 **WRC Pricing Tables** plugin can be installed in two convenient ways: manually or directly from the WordPress plugin directory.
 
 = Manual Installation: =
-1. At first, donload the latest versionof the plugin from here.
-2. Then, log in to your WordPress admin dashboard.
-3. Navigate to **Plugins** in the left menu and click **Add New**.
-4. Click **Upload Plugin** and choose the downloaded ZIP (e.g. **wrc-pricing-tables.2.6.zip**) file.
-5. Click **Install Now**.
-6. Once installed, activate the plugin.
-7. Create a new pricing table under **Pricing Tables » Templates**.
+1. Download the latest version of the plugin ZIP file.
+2. Log in to your WordPress admin dashboard.
+3. Go to **Plugins** in the left menu and click **Add New**.
+4. Click **Upload Plugin** and choose the downloaded ZIP file (for example, **wrc-pricing-tables.2.8.0.zip**).
+5. Click **Install Now**, then click **Activate Plugin**.
+6. Create your first table under **Pricing Tables » Templates**, then embed it using the **WRC Pricing Table** Elementor widget, Gutenberg block, or shortcode.
 
 = Installation from WordPress Plugin Directory: =
 1. Log in to your WordPress admin dashboard.
@@ -141,43 +127,57 @@ Try our plugin today and see how our modern data-handling approach can improve y
 
 == Frequently Asked Questions ==
 = Can I use WRC Pricing Tables with Elementor? =
-Absolutely! You can easily integrate and customize the pricing tables using the **Elementor** or **any other** visual editor. Simply add the **HTML** or **Shortcode** element in Elementor, and then insert the pricing table shortcode. This allows you to design and showcase your pricing tables seamlessly within your Elementor-powered pages, giving you complete control over the layout and styling.
+Yes! WRC Pricing Tables includes a built-in **WRC Pricing Table** widget for Elementor. Open any page in Elementor, search for **WRC Pricing Table** in the widgets panel, drag it onto your page, and select any saved table from the dropdown. You can also override layout options like columns per row, container width, caption column, shadows, tooltips, and ribbons for that specific widget. Shortcodes continue to work inside Elementor and other page builders as well.
 
-= Can I create more than one pricing table and use it in different pages of my website? =
-Absolutely! With our plugin, you have the flexibility to create multiple pricing tables and use them wherever you need on your website. Each pricing table you create will have a unique shortcode associated with it. Simply copy the shortcode of the desired pricing table and paste it into the area or page where you want it to be displayed. This allows you to showcase different pricing options and packages across various sections or pages of your website, tailored to your specific needs.
+= Does WRC Pricing Tables work with the WordPress Block Editor (Gutenberg)? =
+Yes! The plugin includes a native **WRC Pricing Table** block built with Block API v3 for WordPress 7.2. Click the `+` icon in the Block Editor, search for **WRC Pricing Table**, pick a saved table from the inline dropdown or Block Settings sidebar, and preview it live. You can also adjust layout and display overrides per block without changing your saved table defaults.
 
-= How do I set up WRC Pricing Table Plugin? =
-Setting up WRC Pricing Table Plugin is quick and easy! Just follow these steps:
+= Can I create more than one pricing table and use them on different pages? =
+Yes. You can create as many pricing tables as you need. Each table has its own unique shortcode and appears in the table selector dropdown inside our Elementor widget and Gutenberg block, making it easy to display different plans on different pages.
 
-1. Install and activate the WRC Pricing Table Plugin from the WordPress Plugin Directory.
-2. Once activated, go to the **Pricing Tables** menu in your WordPress dashboard.
-3. Choose from our selection of **15 ready-made templates** and create your own pricing table.
-4. Customize the pricing details, features, and design options to suit your needs.
-5. Save your changes and you're ready to go!
-6. To display the pricing table on your website, simply use the provided shortcode in your desired location.
+= How do I set up WRC Pricing Tables? =
+Follow these quick steps:
 
-= Can I have 2 different pricing tables on the same page? =
-Absolutely! With our plugin, you can easily display multiple pricing tables on the same page. Simply insert the shortcodes of the pricing tables you want to showcase in the desired locations on your page.
+1. Install and activate **WRC Pricing Tables** from the WordPress Plugin Directory.
+2. Open the **Pricing Tables** menu in your WordPress dashboard.
+3. Go to **Templates**, pick one of the **22 ready-made templates**, and create your pricing table.
+4. Edit your columns, features, prices, and colors, then save your changes.
+5. Add the table to any page or post using the **WRC Pricing Table** Elementor widget, Gutenberg block, or shortcode.
+
+= Can I display 2 different pricing tables on the same page? =
+Yes. You can place multiple pricing tables on the same page by adding multiple Elementor widgets, Gutenberg blocks, or shortcodes with their respective table IDs.
 
 = Can I change the colors of the pricing tables? =
-Yes, you can easily customize the colors of the pricing tables using our plugin. In the plugin settings, you'll find options to modify the color schemes, allowing you to match the tables with your website's branding or design. Adjusting the colors is a simple and effective way to create a visually cohesive and appealing pricing table.
-
-For even more customization options and enhanced features, consider upgrading to our premium version. With the premium version, you gain access to an expanded selection of color palettes, enabling you to create even more stunning and unique pricing tables that align perfectly with your website's aesthetics.
+Yes. Inside the table and column settings, you can customize header, price, feature, ribbon, shadow, and button colors using the extended 18-color WordPress Color Picker to match your brand. If you want even more design styles, templates, and display options, check out **WRC Pricing Tables Ultimate**.
 
 = Can I set a custom width for the columns? =
-By default, the columns are set to be 100% responsive, ensuring optimal display on various devices. However, if you wish to customize the column widths, you can do so by checking the **Disable Auto Column Width** checkbox in the plugin settings.
-
-Please note that you can only determine the gap between the columns manually, and the column widths cannot be set manually except for the caption column. The width of the columns is calculated automatically through an equation to maintain responsiveness and ensure consistent presentation across different screen sizes.
+By default, columns size automatically to stay 100% responsive across screen sizes. If you want manual control over spacing, check the **Disable Auto Column Width** option in the table settings (or in Elementor/Gutenberg layout overrides) to set the gap between columns. When the caption column is enabled, you can also set a custom width for the caption column while the remaining package columns calculate their widths automatically to stay responsive.
 
 = How can I report security bugs? =
-
-You can report security bugs through the Patchstack Vulnerability Disclosure Program. The Patchstack team help validate, triage and handle any security vulnerabilities. [Report a security vulnerability.](https://patchstack.com/database/vdp/wrc-pricing-tables)
+You can report security bugs through the Patchstack Vulnerability Disclosure Program. The Patchstack team helps validate, triage, and handle security vulnerabilities. [Report a security vulnerability.](https://patchstack.com/database/vdp/wrc-pricing-tables)
 
 == Upgrade Notice ==
-= 2.7.1 =
-This is a minor update with some bug fixes and improvements.
+= 2.8.0 =
+This major update adds Elementor widget and Gutenberg block support, Bulk Delete, a modern Edit Features modal, important security fixes, and full WordPress 7.2 compatibility. Please back up your site before updating.
+
 
 == Changelog ==
+
+= 2.8.0 (24 December, 2026) =
+* `Elementor & Gutenberg:` Added an Elementor widget and a Gutenberg block (Block API v3) with a table selector and per-instance layout overrides.
+* `Bulk Delete:` Added multi-table selection and bulk delete on the Pricing Tables list.
+* `Compatibility:` Tested and updated for WordPress 7.2 and PHP 8.x.
+* `Feature Type Bug Fix:` Fixed Checkbox resetting to Text after saving.
+* `Security Hardening:` Removed public AJAX hooks from admin endpoints.
+* `Core Fixes:` Fixed textdomain path, review notice slug and timer, and missing AJAX responses.
+* `Performance:` Loaded frontend styles and HTTPS Google Fonts only when a table is used.
+* `Edit Features Modal:` Replaced the inline form with a spacious modal that stays open on save and syncs with Edit Column.
+* `Custom Dialogs & Toasts:` Replaced browser alert and confirm popups with modern custom modals and toast notifications.
+* `Full-Screen Preview:` Added a full-screen Preview modal with an Edit Column icon button.
+* `List Page Redesign:` Added a 3-dot Action menu, live Active/Inactive toggle switch, and updated Shortcode and Template controls.
+* `Admin UI Polish:` Unified button styles and loading modals, and aligned the Create Table button on the Templates page.
+* `Menu Icon:` Updated the admin menu icon to a PT circle badge that matches WordPress color schemes.
+
 = 2.7.1 (11 June, 2026) =
 * `Enhanced:` Ensure compatibility with WordPress 7.0.
 * `Improved:` UI of Edit Pricing Table.
@@ -357,15 +357,17 @@ For support and assistance, please visit the [plugin support forum](https://word
 WRC Pricing Tables is licensed under the GPLv2 or later. For more details, see the [License](https://www.gnu.org/licenses/gpl-2.0.html) file.
 
 == Screenshots ==
-1. Highlighted column with black background.
-2. Prominent column with blue background.
-3. Distinctive column with orange background.
-4. Expanded special column.
-5. Standout blue column, retaining feature section.
-6. Pricing Comparison Table Example 1 (Orange)
-7. Sleek dark interface with vibrant neon accents
-8. Teal green theme with deep accent rows and refreshing aqua highlights.
-9. Elegant purple theme with soft lavender backgrounds.
-10. Pricing Comparison Table Example 2 (Black)
-11. List of Pricing Tables
-12. Pricing Table column details & column colors
+1. Four-column pricing table with a dark highlighted Business column and NEW ribbon.
+2. Side-by-side pricing comparison table with orange and red gradient headers.
+3. Elementor pricing table widget with per-instance layout and display override controls.
+4. Gutenberg block editor with live pricing table preview and layout override options.
+5. Modern pricing tables list with bulk delete, live status toggles, and action menu.
+6. Clean white pricing table with a blue highlighted column and checkmark icons.
+7. Dark pricing table with an orange highlighted column and feature tooltips.
+8. Pricing table editor showing collapsible columns and global table settings.
+9. Enlarged special column pricing table layout with plan descriptions.
+10. Dark header pricing comparison table with teal price highlights and feature column.
+11. Purple gradient four-column pricing table with light lavender feature rows.
+12. Teal green pricing table with alternating dark rows and rounded buttons.
+13. Responsive pricing table with a cyan-blue featured column and clean white rows.
+14. Dark charcoal pricing table with yellow price text and green call-to-action buttons.

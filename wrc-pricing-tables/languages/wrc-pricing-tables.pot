@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: WordPress Responsive CSS3 Pricing Tables\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-06-10 23:48+0000\n"
+"POT-Creation-Date: 2026-12-24 10:03+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: \n"
@@ -20,7 +20,7 @@ msgstr ""
 #. %2$s: URL to the Add Template page,
 #. %3$s: URL to the Help page,
 #. %4$s: URL to the WordPress support thread
-#: lib/process-table.php:250
+#: lib/process-table.php:337
 #, php-format
 msgid ""
 "\n"
@@ -36,323 +36,520 @@ msgid ""
 "thread. We're here to provide you with the support you need."
 msgstr ""
 
-#: lib/process-package.php:114
+#: lib/process-package.php:117
 msgid " Collapse"
 msgstr ""
 
-#: lib/process-package.php:113
+#: lib/process-package.php:116
 msgid " Expand"
 msgstr ""
 
-#: action/init-functions.php:153
+#: action/init-functions.php:151
 msgid ""
 " plugin valuable, could you please take a moment to share your thoughts by "
 "leaving a quick review?"
 msgstr ""
 
-#: inc/wrcpt-sidebar.php:184
+#: inc/wrcpt-sidebar.php:189
 msgid " rating. We highly appreciate your support!"
 msgstr ""
 
-#: action/init-functions.php:152
+#: action/init-functions.php:150
 msgid "! We hope you've had a positive experience so far."
 msgstr ""
 
-#: lib/process-table.php:322
-msgid ". We highly appreciate your support!"
+#. 1: Table name, 2: Table ID
+#: inc/integrations/class-wrcpt-integrations-helper.php:64
+#, php-format
+msgid "%1$s (ID: %2$d)"
+msgstr ""
+
+#. %d: Number of columns in the pricing table
+#: lib/process-table.php:184
+msgid "%d column"
+msgid_plural "%d columns"
+msgstr[0] ""
+msgstr[1] ""
+
+#. %d: Number of deleted pricing tables
+#: lib/process_table-option.php:445
+msgid "%d pricing table deleted."
+msgid_plural "%d pricing tables deleted."
+msgstr[0] ""
+msgstr[1] ""
+
+#. %s: human-readable time difference
+#: inc/wrcpt-plugins.php:177
+#, php-format
+msgid "%s ago"
+msgstr ""
+
+#. %s: number of active installations
+#: inc/wrcpt-plugins.php:179
+#, php-format
+msgid "%s+ Active Installations"
+msgstr ""
+
+#: inc/wrcpt-guide.php:233
+msgid "60+ Ready-Made Templates"
+msgstr ""
+
+#: lib/process-table.php:479
+msgid ""
+"60+ ready-made templates, pricing toggles, feature categorization, star "
+"ratings, PayPal buttons, import/export & more."
 msgstr ""
 
 #: inc/wrcpt-sidebar.php:97
 msgid "60+ templates to create pricing table instantly."
 msgstr ""
 
-#: inc/wrcpt-guide.php:176
+#: inc/wrcpt-guide.php:177
 msgid ""
-"<pre><code>[wrc-pricing-table</span> <span class=\"wrcpt-built_in\">id</span>"
-"=<span class=\"wrcpt-string\">\"SHORTCODE_ID\"</span>]</code></pre>"
+"<pre><code>[wrc-pricing-table <span class=\"wrcpt-built_in\">id</span>=<span "
+"class=\"wrcpt-string\">\"SHORTCODE_ID\"</span>]</code></pre>"
 msgstr ""
 
 #. %d: Number of unnecessary package options that were created
-#: lib/process-table.php:230
+#: lib/process-table.php:317
 msgid ""
 "<strong>Alert!</strong> %d unnecessary package options have been created "
 "unintentionally! Click on <strong>Optimize Pricing Tables</strong> button to "
 "clear."
 msgstr ""
 
-#: lib/process-table.php:117
+#: lib/process-table.php:139
 msgid ""
 "<strong>Well done!</strong> You have successfully Updated Your Pricing Table "
 "Settings."
 msgstr ""
 
-#: inc/wrcpt-plugins.php:113
-msgid ""
-"A jQuery lightbox plugin for responsive, touch-enabled photo galleries with "
-"smooth fullscreen CSS3 transitions with dynamic Gallery ID functionality."
+#: lib/process-table.php:151
+msgid "Action"
 msgstr ""
 
-#: lib/process-feature.php:114 lib/process-feature.php:163
+#: lib/process-feature.php:112 lib/process-feature.php:135
+#: lib/process-feature.php:157
 msgid "Actions"
 msgstr ""
 
-#: lib/plugin-data-checker.php:222 lib/plugin-data-checker.php:225
+#: lib/process-table.php:228 lib/process-table.php:273
+#, php-format
+msgid "Actions for %s"
+msgstr ""
+
+#: lib/plugin-data-checker.php:196
 msgid "Activate"
 msgstr ""
 
-#: lib/plugin-data-checker.php:218 lib/process-table.php:179
+#: inc/wrcpt-enqueue.php:89 lib/plugin-data-checker.php:198
+#: lib/process-table.php:110
 msgid "Active"
 msgstr ""
 
-#: lib/process-feature.php:181
+#: lib/process-table.php:210
+msgid "Active — Click to hide"
+msgstr ""
+
+#: lib/process-feature.php:91
 msgid "Add Feature"
 msgstr ""
 
-#: lib/process-table.php:199
+#: inc/wrcpt-enqueue.php:86
 msgid "Add Features"
 msgstr ""
 
-#: lib/process-feature.php:147 lib/process-feature.php:176
-msgid "Add New"
+#: lib/process-table.php:262
+msgid "Add features and columns first"
 msgstr ""
 
-#: lib/process-table.php:92
+#: lib/process-feature.php:170
+msgid "Add New Feature"
+msgstr ""
+
+#: lib/process-table.php:94
 msgid "Add Template"
 msgstr ""
 
-#: lib/process-package.php:413
+#: lib/process-package.php:424
 msgid "Advanced Color Settings"
 msgstr ""
 
-#: lib/process-package.php:294
+#: lib/process-package.php:305
 msgid "Align Price Unit at Right"
+msgstr ""
+
+#: lib/process-table.php:109
+msgid "All"
 msgstr ""
 
 #: inc/admin-menu.php:70
 msgid "All Pricing Tables"
 msgstr ""
 
-#: inc/wrcpt-enqueue.php:85
+#: inc/wrcpt-enqueue.php:116
 msgid "All pricing tables optimized successfully! Reloading..."
 msgstr ""
 
-#: action/init-functions.php:157
+#: action/init-functions.php:155
 msgid "Already Left a Review"
 msgstr ""
 
-#: inc/wrcpt-enqueue.php:86
+#: inc/wrcpt-enqueue.php:117
 msgid "An error occurred. Please try again."
 msgstr ""
 
-#: lib/process-table.php:288 template/process-template.php:70
-msgid "Are you sure you want this?"
-msgstr ""
-
-#: lib/process-package.php:192
+#: lib/process-package.php:203
 msgid "Background Colors"
 msgstr ""
 
-#: inc/wrcpt-sidebar.php:180
+#: inc/wrcpt-sidebar.php:185
 msgid "Benefited by WRC Pricing Tables? Please leave us a "
 msgstr ""
 
-#: inc/wrcpt-plugins.php:112
+#: inc/blocks/wrc-pricing-table/block.json:1
+msgctxt "block description"
+msgid ""
+"Display a saved WRC Pricing Table with optional per-instance layout "
+"overrides."
+msgstr ""
+
+#: inc/blocks/wrc-pricing-table/block.json:1
+msgctxt "block keyword"
+msgid "comparison"
+msgstr ""
+
+#: inc/blocks/wrc-pricing-table/block.json:1
+msgctxt "block keyword"
+msgid "price"
+msgstr ""
+
+#: inc/blocks/wrc-pricing-table/block.json:1
+msgctxt "block keyword"
+msgid "pricing"
+msgstr ""
+
+#: inc/blocks/wrc-pricing-table/block.json:1
+msgctxt "block keyword"
+msgid "table"
+msgstr ""
+
+#: inc/blocks/wrc-pricing-table/block.json:1
+msgctxt "block keyword"
+msgid "wrc"
+msgstr ""
+
+#: inc/blocks/wrc-pricing-table/block.json:1
+msgctxt "block title"
+msgid "WRC Pricing Table"
+msgstr ""
+
+#: inc/wrcpt-plugins.php:110
 msgid ""
 "Build powerful, lightweight, filterable, responsive portfolio gallery or "
 "image gallery on different posts or pages by SHORTCODE."
 msgstr ""
 
-#: lib/process-package.php:357
+#: lib/process-package.php:368
 msgid "Button Body Height"
 msgstr ""
 
-#: lib/process-package.php:243
+#: lib/process-package.php:254
 msgid "Button Color"
 msgstr ""
 
-#: lib/process-package.php:232
+#: lib/process-package.php:243
 msgid "Button Colors"
 msgstr ""
 
-#: lib/process-package.php:235
+#: lib/process-package.php:246
 msgid "Button Font Color"
 msgstr ""
 
-#: lib/process-package.php:239
+#: lib/process-package.php:250
 msgid "Button Font Hover Color"
 msgstr ""
 
-#: lib/process-package.php:361
+#: lib/process-package.php:372
 msgid "Button Height"
 msgstr ""
 
-#: lib/process-package.php:247
+#: lib/process-package.php:258
 msgid "Button Hover Color"
 msgstr ""
 
-#: lib/process-package.php:179
+#: lib/process-package.php:190
 msgid "Button Link"
 msgstr ""
 
-#: lib/process-package.php:177
+#: lib/process-package.php:188
 msgid "Button Text"
 msgstr ""
 
-#: lib/process-package.php:408
+#: lib/process-package.php:419
 msgid "Button Text Font Size"
 msgstr ""
 
-#: lib/process-package.php:359
+#: lib/process-package.php:370
 msgid "Button Width"
 msgstr ""
 
-#: inc/wrcpt-plugins.php:214
+#: inc/wrcpt-plugins.php:250
 msgid "By"
 msgstr ""
 
-#: lib/process-package.php:389
+#: lib/process-package.php:400
 msgid "Caption Column Width"
 msgstr ""
 
-#: lib/process-package.php:371 lib/process-package.php:375
-#: lib/process-package.php:379
+#: inc/integrations/class-wrcpt-elementor-widget.php:224
+msgid "Caption Column Width (%)"
+msgstr ""
+
+#: lib/process-package.php:382 lib/process-package.php:386
+#: lib/process-package.php:390
 msgid "Center"
 msgstr ""
 
-#: lib/process-table.php:318
-msgid ""
-"Check out our YouTube video for a clear demonstration of how the Pricing "
-"Table plugin works. For more detailed information and additional "
-"functionality, visit our <a href=\"?page=wrcpt-help\">help page</a>, where "
-"you can watch the video as well."
-msgstr ""
-
-#: lib/process-feature.php:132 lib/process-feature.php:135
-#: lib/process-feature.php:138 lib/process-feature.php:170
+#: lib/process-feature.php:132 lib/process-feature.php:154
 msgid "Checkbox"
 msgstr ""
 
-#: lib/process-package.php:328
+#: lib/process-package.php:339
 msgid "Choose Cross Icon to Show"
 msgstr ""
 
-#: lib/process-package.php:313
+#: lib/process-package.php:324
 msgid "Choose Tick Icon to Show"
 msgstr ""
 
-#: lib/process-table.php:160
+#: inc/wrcpt-guide.php:199
+msgid ""
+"Choose your desired table from the <strong>Select Pricing Table</strong> "
+"dropdown in the widget settings panel."
+msgstr ""
+
+#: lib/process-table.php:120
+msgid "Clear"
+msgstr ""
+
+#: inc/wrcpt-guide.php:200
+msgid ""
+"Click <strong>Publish</strong> or <strong>Update</strong> to save your page."
+msgstr ""
+
+#: inc/wrcpt-guide.php:213
+msgid "Click <strong>Save</strong> or <strong>Publish</strong>."
+msgstr ""
+
+#: inc/wrcpt-guide.php:210
+msgid ""
+"Click the <strong>+</strong> (Add Block) button where you want the pricing "
+"table to appear."
+msgstr ""
+
+#: lib/process-table.php:195
 msgid "Click to Copy Shortcode!"
 msgstr ""
 
-#: inc/wrcpt-guide.php:168
+#: inc/wrcpt-enqueue.php:82 lib/process-feature.php:181
+msgid "Close"
+msgstr ""
+
+#: lib/process-feature.php:99
+msgid "Close modal"
+msgstr ""
+
+#: inc/display-package.php:87
+msgid "Close preview"
+msgstr ""
+
+#: inc/wrcpt-guide.php:169
 msgid "Code Usage Instruction"
 msgstr ""
 
-#: lib/process-package.php:421
+#: lib/process-package.php:432
 msgid "Column Shadow Color"
 msgstr ""
 
-#: lib/process-package.php:418
+#: lib/process-package.php:429
 msgid "Column Shadow Colors"
 msgstr ""
 
-#: lib/process-package.php:425
+#: lib/process-package.php:436
 msgid "Column Shadow Highlight Color"
 msgstr ""
 
-#: inc/wrcpt-enqueue.php:72
+#: inc/wrcpt-enqueue.php:103
 msgid "Columns are being loaded. Please wait..."
 msgstr ""
 
-#: inc/wrcpt-enqueue.php:73
+#: inc/wrcpt-enqueue.php:104
 msgid "Columns loaded successfully! Redirecting..."
 msgstr ""
 
-#: lib/plugin-data-checker.php:206
+#: inc/wrcpt-plugins.php:280 inc/wrcpt-plugins.php:282
 msgid "Coming Soon"
 msgstr ""
 
-#: lib/plugin-data-checker.php:175
+#: lib/plugin-data-checker.php:155
 msgid "Compatibility information not available"
 msgstr ""
 
-#: lib/plugin-data-checker.php:173
+#: lib/plugin-data-checker.php:148
 msgid "Compatible with your version of WordPress"
 msgstr ""
 
-#: action/init-functions.php:81 template/process-template.php:62
+#: inc/integrations/class-wrcpt-elementor-widget.php:179
+msgid "Container Width"
+msgstr ""
+
+#. 1: shortcode example, 2: placeholder table ID
+#: lib/process-table.php:407
+#, php-format
+msgid ""
+"Copy %1$s from the table above and paste it into any post, page, or widget "
+"area. Replace %2$s with your table ID."
+msgstr ""
+
+#: inc/wrcpt-enqueue.php:91
+msgid "Could not update table visibility. Please try again."
+msgstr ""
+
+#: action/init-functions.php:78 template/process-template.php:64
 msgid "Create Table"
 msgstr ""
 
-#: template/process-template.php:60
+#: inc/wrcpt-guide.php:236
+msgid "Customer Star Ratings"
+msgstr ""
+
+#: inc/integrations/class-wrcpt-elementor-widget.php:172
+#: inc/integrations/class-wrcpt-elementor-widget.php:204
+#: inc/integrations/class-wrcpt-elementor-widget.php:230
+msgid "Default"
+msgstr ""
+
+#: template/process-template.php:62
 msgid "Default "
 msgstr ""
 
-#: lib/process-table.php:155 lib/process-table.php:200
+#: inc/wrcpt-enqueue.php:88
 msgid "Delete"
 msgstr ""
 
-#: inc/wrcpt-enqueue.php:80
+#: inc/wrcpt-enqueue.php:96 lib/process-table.php:127
+msgid "Delete Selected"
+msgstr ""
+
+#: inc/wrcpt-enqueue.php:95
+msgid "Delete Selected Pricing Tables"
+msgstr ""
+
+#: inc/wrcpt-enqueue.php:97
+msgid "Deleting selected pricing tables. Please wait..."
+msgstr ""
+
+#: inc/wrcpt-enqueue.php:111
 msgid "Deleting the table. Please wait..."
 msgstr ""
 
-#: inc/wrcpt-sidebar.php:168
+#: inc/wrcpt-sidebar.php:173
 msgid "Developed by: "
 msgstr ""
 
-#: lib/process-package.php:383
+#: lib/process-package.php:394
+#: inc/integrations/class-wrcpt-elementor-widget.php:189
 msgid "Disable Auto Column Width"
 msgstr ""
 
-#: lib/process-package.php:286
+#: lib/process-package.php:297
 msgid "Disable Shadow on Highlight"
 msgstr ""
 
-#: lib/process-package.php:290
+#: lib/process-package.php:301
 msgid "Disable Title Gradient"
+msgstr ""
+
+#: inc/wrcpt-guide.php:194
+msgid ""
+"Display any saved pricing table visually inside Elementor with live preview:"
 msgstr ""
 
 #: inc/wrcpt-sidebar.php:102
 msgid "Display prices in a circle."
 msgstr ""
 
-#: inc/wrcpt-guide.php:110
+#: inc/wrcpt-guide.php:111
 msgid "Documentation"
 msgstr ""
 
-#: lib/process-package.php:185
+#: inc/wrcpt-guide.php:198
+msgid ""
+"Drag and drop the <strong>WRC Pricing Table</strong> widget onto your page "
+"canvas."
+msgstr ""
+
+#: lib/process-feature.php:124 lib/process-feature.php:146
+msgid "Drag to reorder"
+msgstr ""
+
+#: inc/integrations/class-wrcpt-elementor-widget.php:182
+msgid "e.g. 100% or 900px"
+msgstr ""
+
+#: lib/process-package.php:196
 msgid "e.g. Best"
 msgstr ""
 
-#: lib/process-package.php:178
+#: lib/process-package.php:189
 msgid "e.g. Buy Now!"
 msgstr ""
 
-#: lib/process-package.php:180
+#: lib/process-package.php:191
 msgid "e.g. http://example.com"
 msgstr ""
 
-#: inc/display-package.php:68 lib/process-table.php:152
+#. %s: Elementor widget name
+#: lib/process-table.php:427
+#, php-format
+msgid ""
+"Edit a page with Elementor, search for %s in the left widgets panel, drag it "
+"onto your page, and select your saved pricing table."
+msgstr ""
+
+#: inc/display-package.php:85 inc/wrcpt-enqueue.php:84
 msgid "Edit Columns"
 msgstr ""
 
-#: lib/process-table.php:153
+#: inc/wrcpt-enqueue.php:85 lib/process-package.php:112
 msgid "Edit Features"
 msgstr ""
 
-#: inc/wrcpt-guide.php:173
+#: inc/integrations/class-wrcpt-elementor-widget.php:138
+msgid "Edit Pricing Tables"
+msgstr ""
+
+#: inc/wrcpt-guide.php:174
 msgid "Either create a new post or page, or edit an existing one."
 msgstr ""
 
-#: lib/process-package.php:387
+#: lib/process-table.php:421
+msgid "Elementor Widget"
+msgstr ""
+
+#: lib/process-package.php:398
+#: inc/integrations/class-wrcpt-elementor-widget.php:214
 msgid "Enable Caption Column"
 msgstr ""
 
-#: lib/process-package.php:282
+#: lib/process-package.php:293
+#: inc/integrations/class-wrcpt-elementor-widget.php:250
 msgid "Enable Column Shadow"
 msgstr ""
 
-#: lib/process-package.php:302
+#: lib/process-package.php:313
+#: inc/integrations/class-wrcpt-elementor-widget.php:260
 msgid "Enable Feature Tooltips"
 msgstr ""
 
@@ -360,64 +557,72 @@ msgstr ""
 msgid "Enable HTML code in feature area."
 msgstr ""
 
-#: lib/process-package.php:307
+#: lib/process-package.php:318
+#: inc/integrations/class-wrcpt-elementor-widget.php:270
 msgid "Enable Package Ribbons"
 msgstr ""
 
-#: lib/process-package.php:275
+#: lib/process-package.php:286
 msgid "Enable Pricing Table"
 msgstr ""
 
-#: lib/process-package.php:391
+#: lib/process-package.php:394
+msgid ""
+"Enable this to turn off automatic equal widths and manually control the "
+"space between columns and caption column width."
+msgstr ""
+
+#: lib/process-package.php:402
+#: inc/integrations/class-wrcpt-elementor-widget.php:240
 msgid "Enlarge Column on Hover"
 msgstr ""
 
-#: lib/process-package.php:136
+#: lib/process-package.php:139
 msgid "Enlarge Column?"
 msgstr ""
 
-#: lib/process-feature.php:121 lib/process-feature.php:166
+#: lib/process-feature.php:125 lib/process-feature.php:147
 msgid "Enter Feature Name"
 msgstr ""
 
-#: lib/process-package.php:153
+#: lib/process-package.php:156
 msgid ""
 "Enter feature values and feature ToolTips here. To show the tick icon mark "
 "the checkbox and to show cross icon unmark the checkbox. To display ToolTips,"
 " you should enable ToolTips in General settings under Pricing Table Settings."
 msgstr ""
 
-#: lib/process-package.php:183
+#: lib/process-package.php:194
 msgid ""
 "Enter ribbon text to make current package more attractive to users, like "
 "'best', 'new', 'hot' etc."
 msgstr ""
 
-#: lib/process-package.php:142 lib/process-package.php:151
+#: lib/process-package.php:145 lib/process-package.php:154
 msgid "Enter Short Description"
 msgstr ""
 
-#: lib/process-package.php:144
+#: lib/process-package.php:147
 msgid ""
 "Enter the price of the package, price currency, price plan (monthly or "
 "yearly) and a short description about pricing."
 msgstr ""
 
-#: lib/process-package.php:347
+#: lib/process-package.php:358
 msgid "Enter the total width of your pricing table here."
 msgstr ""
 
-#: lib/process-package.php:162 lib/process-package.php:166
+#: lib/process-package.php:172 lib/process-package.php:174
 msgid "Enter Tooltip"
 msgstr ""
 
-#: lib/process-package.php:175
+#: lib/process-package.php:186
 msgid ""
 "Enter your call to action text and call to action URL here. The URL is "
 "usually either a payment link or a page where users can create an account."
 msgstr ""
 
-#: lib/process-package.php:139
+#: lib/process-package.php:142
 msgid ""
 "Enter your pricing package name here. You can also enter a short description "
 "of the package name. There are many users who choose a package based on the "
@@ -425,284 +630,410 @@ msgid ""
 "select the appropriate package."
 msgstr ""
 
-#: lib/process-feature.php:112 lib/process-feature.php:161
-msgid ""
-"Enter your pricing table features in the text box. A feature is a "
-"distinctive characteristic of a good or service that sets it apart from "
-"similar items. Means of providing benefits to customers."
-msgstr ""
-
-#: lib/plugin-data-checker.php:145
+#: lib/plugin-data-checker.php:125
 msgid "Failed to fetch plugin data."
 msgstr ""
 
-#: lib/process-package.php:199
+#: lib/process-package.php:210
 msgid "Feature Background Color 1"
 msgstr ""
 
-#: lib/process-package.php:203
+#: lib/process-package.php:214
 msgid "Feature Background Color 2"
+msgstr ""
+
+#: inc/wrcpt-guide.php:235
+msgid "Feature Categorization & HTML"
 msgstr ""
 
 #: inc/wrcpt-sidebar.php:98
 msgid "Feature Categorization."
 msgstr ""
 
-#: lib/process-package.php:223
+#: lib/process-package.php:234
 msgid "Feature Font Color"
 msgstr ""
 
-#: lib/process-package.php:355
+#: lib/process-package.php:366
 msgid "Feature Label Body Height"
 msgstr ""
 
-#: lib/process-package.php:366
+#: lib/process-package.php:377
 msgid "Feature Label Font Direction"
 msgstr ""
 
-#: lib/process-package.php:404
+#: lib/process-feature.php:110 lib/process-feature.php:122
+#: lib/process-feature.php:144
+msgid "Feature Name"
+msgstr ""
+
+#: lib/process-package.php:415
 msgid "Feature Name Font Size"
 msgstr ""
 
-#: lib/process-package.php:162
+#: lib/process-package.php:172
 msgid "Feature Value"
 msgstr ""
 
-#: lib/process-package.php:406
+#: lib/process-package.php:417
 msgid "Feature Values Font Size"
 msgstr ""
 
-#: lib/process-feature.php:161
-msgid "Features"
+#: lib/process_table-option.php:138
+msgid "Features added successfully!"
 msgstr ""
 
-#: lib/process-feature.php:112
-msgid "Features "
-msgstr ""
-
-#: inc/wrcpt-enqueue.php:74
+#: inc/wrcpt-enqueue.php:105
 msgid "Features are being loaded. Please wait..."
 msgstr ""
 
-#: inc/wrcpt-enqueue.php:75
+#: inc/wrcpt-enqueue.php:106
 msgid "Features loaded successfully! Redirecting..."
+msgstr ""
+
+#: lib/process_table-option.php:252 lib/process_table-option.php:272
+msgid "Features updated successfully!"
 msgstr ""
 
 #: inc/wrcpt-sidebar.php:165
 msgid "First release: 6 May, 2015"
 msgstr ""
 
-#: lib/process-package.php:212
+#: lib/process-package.php:223
 msgid "Font Colors"
 msgstr ""
 
-#: lib/process-package.php:394
+#: lib/process-package.php:405
 msgid "Font Settings"
 msgstr ""
 
-#: lib/process-package.php:272
+#: lib/process-package.php:283
 msgid "General Settings"
 msgstr ""
 
-#: inc/wrcpt-sidebar.php:189
+#: inc/wrcpt-sidebar.php:194
 msgid "GNU General Public License"
 msgstr ""
 
-#: inc/wrcpt-guide.php:172
+#: inc/wrcpt-guide.php:173
 msgid ""
 "Go to Posts or Pages, depending on where you want to display the pricing "
 "table."
 msgstr ""
 
-#: action/init-functions.php:82 inc/admin-menu.php:88
+#: inc/wrcpt-enqueue.php:81
+msgid "Go to Pricing Tables"
+msgstr ""
+
+#: inc/admin-menu.php:88
+msgid "Guide"
+msgstr ""
+
+#: lib/process-table.php:440
+msgid "Gutenberg Block"
+msgstr ""
+
+#: action/init-functions.php:79
 msgid "Help"
 msgstr ""
 
 #. URI of the plugin
-msgid "http://wordpress.org/plugins/wrc-pricing-tables/"
+msgid "https://wordpress.org/plugins/wrc-pricing-tables/"
 msgstr ""
 
 #. Author URI of the plugin
 msgid "https://www.realwebcare.com/"
 msgstr ""
 
-#: lib/process-table.php:121
+#: lib/process-table.php:146
 msgid "ID"
 msgstr ""
 
-#: lib/process-package.php:136
+#: lib/process-package.php:139
 msgid ""
 "If you want to highlight the current column from some of the other columns, "
 "simply mark the checkbox."
 msgstr ""
 
-#: lib/process-package.php:383
-msgid ""
-"If you want to setup caption column width manually simply mark the check box."
-" It will allow you to enter the caption column width and the space between "
-"the columns."
-msgstr ""
-
-#: lib/process-package.php:387
+#: lib/process-package.php:398
 msgid ""
 "If you would like to display features name column separately on the left of "
 "the pricing table simply mark this checkbox."
 msgstr ""
 
-#: lib/process-package.php:349
+#: lib/process-package.php:360
 msgid ""
 "If your pricing table has a lot of columns, then you can split the columns "
 "according to the rows by entering the number of columns in the right TextBox."
 msgstr ""
 
-#: lib/process-table.php:181 lib/process-table.php:206
+#: inc/wrcpt-guide.php:197
+msgid ""
+"In the left widgets panel, search for <strong>WRC Pricing Table</strong>."
+msgstr ""
+
+#: inc/wrcpt-enqueue.php:90 lib/process-table.php:111 lib/process-table.php:263
 msgid "Inactive"
 msgstr ""
 
-#: lib/plugin-data-checker.php:228
+#: lib/process-table.php:210
+msgid "Inactive — Click to enable"
+msgstr ""
+
+#: inc/wrcpt-guide.php:207
+msgid ""
+"Insert and preview pricing tables natively in the WordPress Block Editor:"
+msgstr ""
+
+#: lib/plugin-data-checker.php:188
 msgid "Install Now"
 msgstr ""
 
-#: action/init-functions.php:152
+#: lib/process_table-option.php:857
+msgid "Invalid pricing table specified."
+msgstr ""
+
+#: action/init-functions.php:150
 msgid ""
 "It's been 7 days since your last update or installation of the latest "
 "version of "
 msgstr ""
 
-#: inc/wrcpt-plugins.php:223
+#. %s: Last updated date
+#: inc/wrcpt-sidebar.php:169
+#, php-format
+msgid "Last Update: %s"
+msgstr ""
+
+#: inc/wrcpt-plugins.php:259
 msgid "Last Updated:"
 msgstr ""
 
-#: action/init-functions.php:155
+#: inc/integrations/class-wrcpt-elementor-widget.php:149
+msgid "Layout & Display Overrides"
+msgstr ""
+
+#: action/init-functions.php:153
 msgid "Leave a Review"
 msgstr ""
 
-#: lib/process-package.php:369 lib/process-package.php:373
-#: lib/process-package.php:377
+#: lib/process-package.php:188
+msgid ""
+"Leave empty to cleanly hide and collapse the button row for this column."
+msgstr ""
+
+#: lib/process-package.php:380 lib/process-package.php:384
+#: lib/process-package.php:388
 msgid "Left"
 msgstr ""
 
-#: lib/process-table.php:321
-msgid "Like it? Please rate us"
-msgstr ""
-
-#: inc/wrcpt-guide.php:174
+#: inc/wrcpt-guide.php:175
 msgid ""
 "Locate the spot in the post or page where you want to display the pricing "
 "table."
 msgstr ""
 
-#: lib/process-package.php:278
+#: lib/process-feature.php:97
+msgid ""
+"Manage feature names, display types, and row order. Drag rows to reorder."
+msgstr ""
+
+#: lib/process-table.php:399
+msgid "Method 1"
+msgstr ""
+
+#: lib/process-table.php:419
+msgid "Method 2"
+msgstr ""
+
+#: lib/process-table.php:438
+msgid "Method 3"
+msgstr ""
+
+#: lib/process-package.php:289
 msgid "Modify Pricing Table Name"
 msgstr ""
 
-#: inc/wrcpt-plugins.php:242
+#: inc/wrcpt-guide.php:234
+msgid "Monthly / Yearly Pricing Toggles"
+msgstr ""
+
+#: inc/wrcpt-plugins.php:278
 msgid "More Details"
 msgstr ""
 
-#: lib/process-table.php:203
-msgid ""
-"Mouseover on the table name in the left and clicked on <strong>Add "
-"Feature</strong> link. To get started you have to add some pricing features "
-"first. After that, you will be able to add pricing columns. After adding "
-"pricing columns you will get the <strong>SHORTCODE</strong> here."
+#: inc/wrcpt-plugins.php:177
+msgid "N/A"
 msgstr ""
 
-#: inc/wrcpt-guide.php:112
+#: inc/wrcpt-guide.php:113
 msgid "Need help setting up your pricing table?"
 msgstr ""
 
-#: inc/wrcpt-sidebar.php:174
+#: inc/wrcpt-sidebar.php:179
 msgid "Need Help? "
 msgstr ""
 
-#: lib/process-package.php:105
+#. 1: Help/Guide page URL, 2: Support page URL
+#: lib/process-table.php:459
+#, php-format
+msgid ""
+"Need more help? Visit the <a href=\"%1$s\">Guide</a> or contact <a "
+"href=\"%2$s\" target=\"_blank\" rel=\"noopener noreferrer\">Support</a>."
+msgstr ""
+
+#: lib/process-package.php:104
 msgid "New Column"
 msgstr ""
 
-#: lib/process-table.php:290 template/process-template.php:72
+#: inc/integrations/class-wrcpt-elementor-widget.php:95
 msgid "No"
 msgstr ""
 
-#: lib/process-package.php:262
+#: inc/wrcpt-plugins.php:178
+msgid "No Active Installations"
+msgstr ""
+
+#: lib/process-package.php:273
 msgid "No Packages yet!"
 msgstr ""
 
-#: action/init-functions.php:178
+#: lib/process_table-option.php:412
+msgid "No pricing table specified."
+msgstr ""
+
+#. %s: Link to the Add Template admin page
+#: inc/integrations/class-wrcpt-elementor-widget.php:113
+#, php-format
+msgid ""
+"No pricing tables found yet. <a href=\"%s\" target=\"_blank\" rel=\"noopener "
+"noreferrer\">Create your first table from Templates</a>."
+msgstr ""
+
+#: inc/display-package.php:56 lib/process_table-option.php:144
+#: lib/process_table-option.php:414 lib/process_table-option.php:732
+#: lib/process_table-option.php:752 lib/process_table-option.php:792
+msgid "Nonce verification failed."
+msgstr ""
+
+#: action/init-functions.php:176
 msgid "Nonce verification failed. Please try again."
 msgstr ""
 
-#: lib/process-table.php:205
-msgid "Not Ready!"
+#: lib/process-table.php:260
+msgid "Not Ready"
 msgstr ""
 
-#: lib/process-package.php:349
+#: lib/process-package.php:360
+#: inc/integrations/class-wrcpt-elementor-widget.php:166
 msgid "Number of Columns per Row"
 msgstr ""
 
-#: inc/wrcpt-guide.php:181
+#: inc/wrcpt-guide.php:182
 msgid ""
 "Once you've saved or published the post or page, the pricing table shortcode "
 "will be processed and the pricing table will be displayed on the front end "
 "of your site."
 msgstr ""
 
-#: lib/process-package.php:298
+#: inc/wrcpt-guide.php:238
+msgid "One-Click Copy & Import / Export"
+msgstr ""
+
+#: inc/wrcpt-guide.php:209
+msgid "Open any post or page in the WordPress <strong>Block Editor</strong>."
+msgstr ""
+
+#: lib/process-package.php:309
+#: inc/integrations/class-wrcpt-elementor-widget.php:280
 msgid "Open Link in New Tab"
 msgstr ""
 
-#: lib/process-table.php:220 lib/process-table.php:315
+#: lib/process-table.php:258
+msgid ""
+"Open the <strong>Action (⋮)</strong> menu on the right and click <strong>Add "
+"Features</strong> first, then configure your columns to generate the <strong>"
+"SHORTCODE</strong>."
+msgstr ""
+
+#. %s: Gutenberg block name
+#: lib/process-table.php:446
+#, php-format
+msgid ""
+"Open the Block Editor, click the + icon to add a new block, then search for "
+"%s. Insert the block, select your saved pricing table, and preview live."
+msgstr ""
+
+#: inc/wrcpt-guide.php:196
+msgid "Open your page or template in the <strong>Elementor</strong> editor."
+msgstr ""
+
+#: lib/process-table.php:309
 msgid "Optimize Pricing Tables"
 msgstr ""
 
-#: lib/process-table.php:316
-msgid "Optimize Pricing Tables: "
+#: inc/wrcpt-enqueue.php:115
+msgid "Optimizing your pricing tables. Please wait..."
 msgstr ""
 
-#: inc/wrcpt-enqueue.php:84
-msgid "Optimizing your pricing tables. Please wait..."
+#: inc/integrations/class-wrcpt-elementor-widget.php:158
+msgid ""
+"Optional: Leave any field empty or set to \"Use Table Default\" to inherit "
+"the saved table settings. Overrides apply to this widget instance only."
 msgstr ""
 
 #: inc/wrcpt-sidebar.php:124
 msgid "Our Featured Plugins"
 msgstr ""
 
-#: inc/wrcpt-plugins.php:149
+#: inc/wrcpt-plugins.php:152
 msgid "Our Featured Plugins for Your WordPress Site"
 msgstr ""
 
-#: lib/process-package.php:175
+#: lib/process-package.php:186
 msgid "Package Button"
 msgstr ""
 
-#: lib/process-package.php:153
+#: lib/process-package.php:156
 msgid "Package Features"
 msgstr ""
 
-#: lib/process-package.php:139 lib/process-package.php:140
+#: lib/process-package.php:142 lib/process-package.php:143
 msgid "Package Name"
 msgstr ""
 
-#: lib/process-package.php:145
+#: lib/process-package.php:148
 msgid "Package Price"
 msgstr ""
 
-#: lib/process-package.php:144
+#: lib/process-package.php:147
 msgid "Package Pricing"
 msgstr ""
 
-#: lib/process-package.php:183
+#: lib/process-package.php:194
 msgid "Package Ribbon"
 msgstr ""
 
-#: inc/wrcpt-guide.php:175
+#: inc/wrcpt-guide.php:176
 msgid "Paste the following shortcode into the editor:"
 msgstr ""
 
-#: lib/process-shortcode.php:413
+#: inc/wrcpt-guide.php:237
+msgid "PayPal Button Integration"
+msgstr ""
+
+#: lib/process-shortcode.php:493
 msgid ""
 "Please <strong>Enable</strong> pricing table to display pricing table "
 "columns!"
+msgstr ""
+
+#: inc/integrations/class-wrcpt-elementor-widget.php:307
+msgid "Please select a pricing table from the widget settings panel."
+msgstr ""
+
+#: lib/process_table-option.php:434
+msgid "Please select at least one pricing table to delete."
 msgstr ""
 
 #: inc/wrcpt-sidebar.php:156
@@ -713,75 +1044,95 @@ msgstr ""
 msgid "Plugins"
 msgstr ""
 
-#: lib/process-table.php:154
+#: inc/wrcpt-enqueue.php:83 inc/wrcpt-enqueue.php:87
 msgid "Preview"
 msgstr ""
 
-#: inc/wrcpt-enqueue.php:76
+#: inc/wrcpt-enqueue.php:107
 msgid "Preview are being loaded. Please wait..."
 msgstr ""
 
-#: inc/wrcpt-enqueue.php:77
+#: inc/wrcpt-enqueue.php:108
 msgid "Preview loaded successfully! Redirecting..."
 msgstr ""
 
-#: lib/process-package.php:353
+#. %s: Pricing table name
+#: inc/display-package.php:70
+#, php-format
+msgid "Preview: %s"
+msgstr ""
+
+#: lib/process-package.php:364
 msgid "Price Body Height"
 msgstr ""
 
-#: lib/process-package.php:219
+#: lib/process-package.php:230
 msgid "Price Font Color"
 msgstr ""
 
-#: lib/process-package.php:400
+#: lib/process-package.php:411
 msgid "Price Font Size (Big)"
 msgstr ""
 
-#: lib/process-package.php:402
+#: lib/process-package.php:413
 msgid "Price Font Size (Small)"
 msgstr ""
 
-#: lib/process-package.php:147
+#: lib/process-package.php:150
 msgid "Price Plan"
 msgstr ""
 
-#: lib/process-package.php:149
+#: lib/process-package.php:152
 msgid "Price Unit"
 msgstr ""
 
-#: lib/process-package.php:128
+#: lib/process-package.php:131
 msgid "Pricing Column"
 msgstr ""
 
-#: lib/process-package.php:187
+#: lib/process-package.php:198
 msgid "Pricing Column Colors"
 msgstr ""
 
-#: lib/process-package.php:134
+#: lib/process-package.php:137
 msgid "Pricing Column Details"
 msgstr ""
 
-#: lib/process-feature.php:108 lib/process-feature.php:158
+#: lib/process-feature.php:96
 msgid "Pricing Package Features"
 msgstr ""
 
-#: lib/process-package.php:102
+#: inc/integrations/class-wrcpt-elementor-widget.php:101
+msgid "Pricing Table"
+msgstr ""
+
+#: lib/process-package.php:101
 msgid "Pricing Table Columns"
 msgstr ""
 
-#: lib/process-package.php:347
+#: lib/process-package.php:358
 msgid "Pricing Table Container Width"
+msgstr ""
+
+#: inc/wrcpt-enqueue.php:79
+msgid "Pricing Table Created"
+msgstr ""
+
+#: inc/wrcpt-enqueue.php:78
+msgid ""
+"Pricing table created successfully! Would you like to stay on Templates to "
+"create another table, or go to the Pricing Tables list?"
 msgstr ""
 
 #: inc/wrcpt-guide.php:60
 msgid "Pricing Table Guide"
 msgstr ""
 
-#: lib/process-package.php:396
+#: lib/process-package.php:407
 msgid "Pricing Table Name Font Size"
 msgstr ""
 
-#: lib/process-package.php:270
+#: lib/process-package.php:281
 msgid "Pricing Table Settings"
 msgstr ""
 
@@ -789,46 +1140,54 @@ msgstr ""
 msgid "Pricing Table Templates"
 msgstr ""
 
-#: inc/admin-menu.php:59 lib/process-table.php:91
+#: inc/admin-menu.php:59 lib/process-table.php:88
 msgid "Pricing Tables"
 msgstr ""
 
-#: inc/wrcpt-plugins.php:246
+#: inc/wrcpt-plugins.php:282
 msgid "Pro Demo"
 msgstr ""
 
-#: inc/wrcpt-plugins.php:244
+#: inc/wrcpt-plugins.php:280
 msgid "Pro Details"
 msgstr ""
 
-#: inc/wrcpt-sidebar.php:187
+#: inc/wrcpt-sidebar.php:192
 msgid "Published under:"
 msgstr ""
 
-#: inc/wrcpt-guide.php:116
+#: lib/process-table.php:392
+msgid "Quick Display Guide"
+msgstr ""
+
+#: inc/wrcpt-guide.php:117
 msgid ""
 "Read the step-by-step documentation to learn how to create and customize "
 "pricing tables with <strong>WRC Pricing Tables</strong>."
 msgstr ""
 
 #. Author of the plugin
-#: inc/wrcpt-plugins.php:169 inc/wrcpt-sidebar.php:170
+#: inc/wrcpt-plugins.php:171 inc/wrcpt-sidebar.php:175
 msgid "Realwebcare"
 msgstr ""
 
-#: lib/process-table.php:214
+#: lib/process-table.php:298
 msgid "Regenerate Shortcode"
 msgstr ""
 
-#: inc/wrcpt-enqueue.php:82
+#: inc/wrcpt-enqueue.php:113
 msgid "Regenerating all the shortcodes. Please wait..."
 msgstr ""
 
-#: lib/process-feature.php:186
-msgid "Reorder features by dragging with the mouse"
+#: lib/process-feature.php:136 lib/process-feature.php:158
+msgid "Remove feature"
 msgstr ""
 
-#: inc/wrcpt-guide.php:177
+#: lib/process-feature.php:172
+msgid "Reorder features by dragging rows with the mouse."
+msgstr ""
+
+#: inc/wrcpt-guide.php:178
 msgid ""
 "Replace <strong>SHORTCODE_ID</strong> with the actual id of the pricing "
 "table that you want to display."
@@ -838,7 +1197,7 @@ msgstr ""
 msgid "Requires: WordPress 5.2"
 msgstr ""
 
-#: inc/wrcpt-plugins.php:110
+#: inc/wrcpt-plugins.php:107
 msgid ""
 "Responsive CSS3 pricing tables design to present features and prices of "
 "different products. Display pricing tables or comparison table by shortcode."
@@ -850,40 +1209,90 @@ msgid ""
 "more professional way on different posts or pages by SHORTCODE."
 msgstr ""
 
-#: lib/process-package.php:207
+#: lib/process-package.php:218
 msgid "Ribbon Background Color"
 msgstr ""
 
-#: lib/process-package.php:227
+#: lib/process-package.php:238
 msgid "Ribbon Font Color"
 msgstr ""
 
-#: lib/process-package.php:184
+#: lib/process-package.php:195
 msgid "Ribbon Text"
 msgstr ""
 
-#: lib/process-package.php:410
+#: lib/process-package.php:421
 msgid "Ribbon Text Font Size"
 msgstr ""
 
-#: lib/process-package.php:370 lib/process-package.php:374
-#: lib/process-package.php:378
+#: lib/process-package.php:381 lib/process-package.php:385
+#: lib/process-package.php:389
 msgid "Right"
+msgstr ""
+
+#: inc/wrcpt-plugins.php:109
+msgid ""
+"RWC Notify Hub is a WordPress notification engine built to fix low "
+"conversions. You can set up promo popups, sticky announcement bars, and live "
+"sales proof notifications from a single dashboard."
 msgstr ""
 
 #: inc/wrcpt-sidebar.php:138
 msgid "RWC Team Members"
 msgstr ""
 
-#: inc/wrcpt-guide.php:178
+#: inc/wrcpt-plugins.php:112
+msgid ""
+"RWC User Frontend simplifies post management. Manage posts, user profiles, "
+"and logins effortlessly, all directly from the front-end."
+msgstr ""
+
+#: inc/wrcpt-guide.php:179
 msgid "Save or publish the post or page."
 msgstr ""
 
-#: inc/wrcpt-plugins.php:108
+#: inc/wrcpt-guide.php:211
 msgid ""
-"Seamlessly connect Lemon Squeezy with Easy Digital Downloads (EDD). Accept "
-"secure global payments, manage subscriptions, and automate tax compliance "
-"with this premium integration."
+"Search for <strong>WRC Pricing Table</strong> and click to insert the block."
+msgstr ""
+
+#: lib/process-table.php:175 lib/process-table.php:248
+#, php-format
+msgid "Select %s"
+msgstr ""
+
+#: inc/blocks/wrc-pricing-table/render.php:24
+msgid "Select a pricing table from the block settings sidebar."
+msgstr ""
+
+#: inc/wrcpt-guide.php:212
+msgid ""
+"Select a saved pricing table from the inline dropdown (or from the <strong>"
+"Block Settings</strong> sidebar on the right) to preview it live."
+msgstr ""
+
+#: lib/process-table.php:115
+msgid "Select All"
+msgstr ""
+
+#: lib/process-table.php:144
+msgid "Select all visible pricing tables"
+msgstr ""
+
+#: inc/integrations/class-wrcpt-elementor-widget.php:124
+msgid "Select Pricing Table"
+msgstr ""
+
+#: lib/process-table.php:200
+msgid "Select Template"
+msgstr ""
+
+#: lib/process-table.php:119
+msgid "selected"
+msgstr ""
+
+#: lib/process_table-option.php:441
+msgid "Selected pricing tables could not be found."
 msgstr ""
 
 #: inc/wrcpt-sidebar.php:101
@@ -902,33 +1311,57 @@ msgstr ""
 msgid "Set up to 4 custom pricing toggles effortlessly."
 msgstr ""
 
-#: lib/process-table.php:123
+#: lib/process-table.php:254
+msgid "Setup required"
+msgstr ""
+
+#: lib/process-table.php:148 lib/process-table.php:191
+#: lib/process-table.php:401
 msgid "Shortcode"
 msgstr ""
 
-#: inc/wrcpt-enqueue.php:83
+#: inc/wrcpt-enqueue.php:94
+msgid "Shortcode copied!"
+msgstr ""
+
+#. 1: Shortcode ID, 2: Number of columns
+#: inc/display-package.php:76
+#, php-format
+msgid "Shortcode: [wrc-pricing-table id=\"%1$d\"] • %2$d columns"
+msgstr ""
+
+#: inc/wrcpt-enqueue.php:114
 msgid "Shortcodes regenerated successfully! Reloading..."
 msgstr ""
 
-#: inc/wrcpt-plugins.php:111
+#: lib/process-table.php:393
+msgid ""
+"Show your saved pricing tables anywhere on your site using any method below."
+msgstr ""
+
+#: inc/wrcpt-plugins.php:108
 msgid ""
 "Showcase your team's talent and expertise with ease. Grids, slider, pop-up "
 "and filters - all in one shortcode. Get started today!"
 msgstr ""
 
-#: lib/process-package.php:385
+#: lib/process-package.php:396
 msgid "Space Between Columns"
 msgstr ""
 
-#: lib/process-package.php:345
+#: inc/integrations/class-wrcpt-elementor-widget.php:199
+msgid "Space Between Columns (%)"
+msgstr ""
+
+#: inc/wrcpt-enqueue.php:80
+msgid "Stay Here"
+msgstr ""
+
+#: lib/process-package.php:356
 msgid "Structural Settings"
 msgstr ""
 
-#: inc/wrcpt-enqueue.php:69
-msgid "Successfully Created! Redirecting..."
-msgstr ""
-
-#: action/init-functions.php:83 inc/wrcpt-sidebar.php:176
+#: action/init-functions.php:80 inc/wrcpt-sidebar.php:181
 msgid "Support"
 msgstr ""
 
@@ -936,42 +1369,54 @@ msgstr ""
 msgid "T4B News Ticker"
 msgstr ""
 
-#: inc/wrcpt-plugins.php:109
+#: inc/wrcpt-plugins.php:106
 msgid ""
 "T4B News Ticker is a flexible and user-friendly news ticker plugin for "
 "WordPress, designed to create horizontal news tickers with 4 unique "
 "animations."
 msgstr ""
 
-#: lib/process-package.php:195
+#: inc/wrcpt-enqueue.php:92
+msgid "Table activated"
+msgstr ""
+
+#: lib/process-package.php:206
 msgid "Table Background Color"
 msgstr ""
 
-#: inc/wrcpt-enqueue.php:81
+#: inc/wrcpt-enqueue.php:93
+msgid "Table deactivated"
+msgstr ""
+
+#: inc/wrcpt-enqueue.php:112
 msgid "Table deleted successfully! Reloading..."
 msgstr ""
 
-#: inc/wrcpt-enqueue.php:68 template/process-template.php:77
+#: inc/wrcpt-enqueue.php:77 template/process-template.php:75
 msgid "Table is being created. Please wait..."
 msgstr ""
 
-#: lib/process-table.php:122
+#: lib/process-table.php:147
 msgid "Table Name"
 msgstr ""
 
-#: lib/process-table.php:124 template/process-template.php:60
+#: inc/wrcpt-guide.php:230
+msgid "Take Your Conversions Further with WRC Pricing Tables Ultimate"
+msgstr ""
+
+#: lib/process-table.php:149 template/process-template.php:62
 msgid "Template"
 msgstr ""
 
-#: inc/wrcpt-enqueue.php:70
+#: inc/wrcpt-enqueue.php:101
 msgid "Template is being switched. Please wait..."
 msgstr ""
 
-#: template/process-template.php:58
+#: template/process-template.php:59
 msgid "Template Preview"
 msgstr ""
 
-#: inc/wrcpt-enqueue.php:71
+#: inc/wrcpt-enqueue.php:102
 msgid "Template Switched Successfully! Reloading..."
 msgstr ""
 
@@ -983,68 +1428,66 @@ msgstr ""
 msgid "Test Drive Pro"
 msgstr ""
 
-#: lib/process-feature.php:131 lib/process-feature.php:134
-#: lib/process-feature.php:137 lib/process-feature.php:169
+#: lib/process-feature.php:131 lib/process-feature.php:153
 msgid "Text"
 msgstr ""
 
-#: inc/wrcpt-guide.php:201
-msgid ""
-"Thank you for choosing our plugin! We highly value your feedback and are "
-"committed to providing you with the best support experience possible. If you "
-"have any questions or require assistance beyond the scope of this help guide,"
-" our dedicated team is eagerly awaiting your contact through the <a "
-"href=\"https://wordpress.org/support/plugin/wrc-pricing-tables\" "
-"target=\"_blank\" rel=\"noopener\">WordPress Support Threads</a>. Your "
-"satisfaction is our top priority, and we are dedicated to going above and "
-"beyond to assist you. If you have found our plugin to be valuable, we would "
-"be absolutely thrilled if you could take a moment to leave an extraordinary "
-"review, rating it with <a target=\"_blank\" rel=\"noopener\" href=\"https:"
-"//wordpress.org/support/plugin/wrc-pricing-tables/reviews/?filter=5/#new-"
-"post\">&#9733;&#9733;&#9733;&#9733;&#9733;</a>. Your support means the world "
-"to us!"
-msgstr ""
-
-#: lib/process-table.php:295
+#: lib/process-table.php:377
 msgid "The changes are being updated. Please wait..."
 msgstr ""
 
-#: lib/process-package.php:173
+#: inc/wrcpt-plugins.php:111
+msgid ""
+"The perfect replacement for standard WordPress galleries. Create awesome, "
+"responsive lightbox photo galleries with 3 unique layout scripts."
+msgstr ""
+
+#: lib/process-package.php:183
 msgid "There are no feature items!"
 msgstr ""
 
-#: lib/process-package.php:311
+#: lib/process-package.php:322
 msgid "Tick/Cross Icons"
 msgstr ""
 
-#: lib/process-package.php:351
+#: lib/process-package.php:362
 msgid "Title Body Height"
 msgstr ""
 
-#: lib/process-package.php:215
+#: lib/process-package.php:226
 msgid "Title Font Color"
 msgstr ""
 
-#: lib/process-package.php:398
+#: lib/process-package.php:409
 msgid "Title Font Size"
 msgstr ""
 
-#: inc/wrcpt-guide.php:169
+#: inc/wrcpt-guide.php:170
 msgid ""
 "To display a pricing table shortcode in a WordPress post or page, you need "
 "to access the post or page editor in the WordPress dashboard. Here's how:"
 msgstr ""
 
-#: lib/process-package.php:363
+#: lib/process-table.php:216
+#, php-format
+msgid "Toggle visibility for %s"
+msgstr ""
+
+#: lib/process-package.php:374
 msgid "Tooltip Width"
 msgstr ""
 
-#: lib/process-feature.php:113 lib/process-feature.php:162
+#: lib/process-feature.php:111 lib/process-feature.php:129
+#: lib/process-feature.php:151
 msgid "Type"
 msgstr ""
 
 #: inc/wrcpt-sidebar.php:86
 msgid "Ultimate Features"
+msgstr ""
+
+#: inc/wrcpt-guide.php:229
+msgid "ULTIMATE PRO"
 msgstr ""
 
 #: inc/wrcpt-sidebar.php:93
@@ -1053,61 +1496,85 @@ msgid ""
 "proficiently. Some of the most notable features are:"
 msgstr ""
 
-#: lib/plugin-data-checker.php:174
+#: inc/wrcpt-guide.php:231
+msgid ""
+"Unlock advanced conversion tools, instant templates, and time-saving "
+"workflows built for growing businesses and agencies."
+msgstr ""
+
+#: lib/process-table.php:478
+msgid "Unlock More Power with WRC Pricing Tables Ultimate!"
+msgstr ""
+
+#: lib/plugin-data-checker.php:151
 msgid "Untested with your version of WordPress"
 msgstr ""
 
-#: inc/wrcpt-enqueue.php:79
+#: inc/wrcpt-enqueue.php:110 lib/process_table-option.php:727
 msgid "Update completed successfully!"
 msgstr ""
 
-#: lib/process-feature.php:154
+#: lib/process-feature.php:91
 msgid "Update Feature"
 msgstr ""
 
-#: inc/wrcpt-enqueue.php:78
+#: inc/wrcpt-enqueue.php:109
 msgid "Update is being processed. Please wait..."
 msgstr ""
 
-#: lib/process-package.php:444
+#: lib/process-package.php:455
 msgid "Update Package"
+msgstr ""
+
+#: inc/wrcpt-guide.php:243 lib/process-table.php:481
+msgid "Upgrade Now"
+msgstr ""
+
+#: inc/integrations/class-wrcpt-elementor-widget.php:93
+msgid "Use Table Default"
+msgstr ""
+
+#: inc/wrcpt-guide.php:193
+msgid "Using with Elementor (Widget)"
+msgstr ""
+
+#: inc/wrcpt-guide.php:206
+msgid "Using with Gutenberg (Block Editor)"
 msgstr ""
 
 #: inc/wrcpt-sidebar.php:159
 msgid "Version: "
 msgstr ""
 
-#: inc/wrcpt-plugins.php:241 inc/wrcpt-sidebar.php:108
+#: inc/wrcpt-plugins.php:277 inc/wrcpt-sidebar.php:108
 msgid "View Demo"
 msgstr ""
 
-#: inc/wrcpt-guide.php:121
+#: inc/wrcpt-guide.php:122
 msgid "View Documentation"
 msgstr ""
 
-#: lib/process-table.php:125
+#: lib/process-table.php:150
 msgid "Visible"
 msgstr ""
 
-#: inc/wrcpt-guide.php:86
+#: inc/wrcpt-guide.php:87
 msgid ""
 "We recommend you watch this 7 minutes getting started video, and then try to "
 "create your first pricing table using various pricing table options."
 msgstr ""
 
-#: inc/wrcpt-guide.php:84
+#: inc/wrcpt-guide.php:85
 msgid "Welcome to WRC Pricing Tables"
 msgstr ""
 
-#: lib/process-table.php:316
-msgid ""
-"While customizing the pricing table, it's possible to unknowingly create "
-"unnecessary package options, which can increase the overall weight of the "
-"database. By simply clicking on this button, you can effortlessly remove any "
-"unnecessary options from the database immediately, without any hassle."
+#: inc/integrations/class-wrcpt-elementor-widget.php:34
+#: inc/integrations/class-wrcpt-elementor-widget.php:306
+#: inc/blocks/wrc-pricing-table/render.php:23
+msgid "WRC Pricing Table"
 msgstr ""
 
-#: action/init-functions.php:135
+#: action/init-functions.php:134
 msgid "WRC Pricing Tables"
 msgstr ""
 
@@ -1119,7 +1586,7 @@ msgstr ""
 msgid "WRC Pricing Tables - Ultimate"
 msgstr ""
 
-#: inc/wrcpt-guide.php:89
+#: inc/wrcpt-guide.php:90
 msgid "WRC Pricing Tables Getting Started Video"
 msgstr ""
 
@@ -1131,42 +1598,59 @@ msgstr ""
 msgid "WRCPT Lists"
 msgstr ""
 
-#: lib/process-table.php:289 template/process-template.php:71
+#: inc/integrations/class-wrcpt-elementor-widget.php:94
 msgid "Yes"
 msgstr ""
 
-#: lib/process-shortcode.php:411
+#: inc/wrcpt-guide.php:215
+msgid ""
+"You can switch between saved pricing tables anytime from the right-hand "
+"Block Settings sidebar."
+msgstr ""
+
+#: lib/process-shortcode.php:491
 msgid "You didn't add any pricing column yet!"
 msgstr ""
 
-#: lib/process-shortcode.php:409
+#: lib/process-shortcode.php:489
 msgid "You didn't add any pricing tables yet!"
 msgstr ""
 
-#: lib/process-package.php:82 lib/process_table-option.php:133
-#: lib/process_table-option.php:225 lib/process_table-option.php:349
-#: lib/process_table-option.php:624
+#: lib/process_table-option.php:425 lib/process_table-option.php:846
+msgid "You do not have permission or nonce verification failed."
+msgstr ""
+
+#: lib/process-package.php:81 lib/process_table-option.php:282
 msgid ""
 "You do not have sufficient permissions to access this page, or the nonce "
 "verification failed."
 msgstr ""
 
-#: action/init-functions.php:248 action/init-functions.php:268
-#: action/init-functions.php:302 inc/admin-menu.php:113 inc/admin-menu.php:126
-#: inc/admin-menu.php:139 inc/admin-menu.php:148 inc/display-package.php:50
-#: inc/display-package.php:59 lib/process-feature.php:72
-#: lib/process-feature.php:81 lib/process-package.php:72
-#: lib/process_table-option.php:240 lib/process_table-option.php:364
-#: lib/process_table-option.php:415 lib/process_table-option.php:689
-#: template/process-template-option.php:55
-#: template/process-template-option.php:94
-#: template/process-template-option.php:103
+#: action/init-functions.php:237 action/init-functions.php:255
+#: action/init-functions.php:294 inc/admin-menu.php:113 inc/admin-menu.php:126
+#: inc/admin-menu.php:139 inc/admin-menu.php:148 inc/display-package.php:49
+#: lib/process-feature.php:71 lib/process-feature.php:80
+#: lib/process-package.php:71 lib/process_table-option.php:297
+#: lib/process_table-option.php:459 lib/process_table-option.php:510
+#: lib/process_table-option.php:784 template/process-template-option.php:53
+#: template/process-template-option.php:92
+#: template/process-template-option.php:101
 #: template/process-template-option.php:306
 #: template/process-template-option.php:315
 msgid "You do not have sufficient permissions to access this page."
 msgstr ""
 
-#: action/init-functions.php:153
+#: action/init-functions.php:151
 msgid ""
 "Your feedback is important to us and can help us improve. If you find our "
+msgstr ""
+
+#: inc/wrcpt-guide.php:202
+msgid ""
+"Your selected pricing table renders immediately inside the Elementor preview "
+"canvas and on the live page."
+msgstr ""
+
+#: inc/integrations/class-wrcpt-elementor-widget.php:84
+msgid "— Select a Pricing Table —"
 msgstr ""
