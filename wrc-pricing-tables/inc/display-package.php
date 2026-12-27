@@ -3,7 +3,7 @@
  * Generating preview of the pricing table in WP admin panel
  * to get an idea about how the table will look at front-end
  * 
- * @package WRC Pricing Tables v2.8.0 - 24 December, 2026
+ * @package WRC Pricing Tables v2.8.1 - 28 December, 2026
  * @link https://www.realwebcare.com/
  */
 if (!defined('ABSPATH')) {
@@ -57,10 +57,11 @@ if (!class_exists('WRCPT_Preview')) {
 			} else {
 				$pricing_table  = isset($_POST['packtable']) ? sanitize_text_field(wp_unslash($_POST['packtable'])) : '';
 				$tableId        = isset($_POST['tableid']) ? absint(wp_unslash($_POST['tableid'])) : 0;
-				$package_lists  = (string) get_option($pricing_table, '');
+				$table_key      = wrcpt_table_option_key($pricing_table);
+				$package_lists  = $table_key !== '' ? (string) get_option($table_key, '') : '';
 				$packageOptions = $package_lists !== '' ? array_filter(array_map('trim', explode(', ', $package_lists))) : array();
 				$packageCount   = count($packageOptions);
-				$table_label    = ucwords(str_replace('_', ' ', $pricing_table));
+				$table_label    = ucwords(str_replace('_', ' ', (string) preg_replace('/^wrcpt_/', '', $pricing_table)));
 				?>
 				<div class="wrcpt-preview-modal-header">
 					<div class="wrcpt-preview-modal-title-wrap">

@@ -6,7 +6,7 @@
  * It is responsible for displaying the list of tables, managing their settings, and providing
  * additional functionality such as announcements, instructions, and modal dialogs for user interactions.
  * 
- * @package WRC Pricing Tables v2.8.0 - 24 December, 2026
+ * @package WRC Pricing Tables v2.8.1 - 28 December, 2026
  * @link https://www.realwebcare.com/
  */
 
@@ -55,8 +55,8 @@ if (!class_exists('WRCPT_Process')) {
 		 */
 		public function wrcpt_process_news_ticker()
 		{
-			$package_table = get_option('packageTables');
-			$package_ids = get_option('packageIDs');
+			$package_table = get_option('wrcpt_packageTables');
+			$package_ids = get_option('wrcpt_packageIDs');
 			$flag = 0;
 			$templates = array(
 				'temp1' => 'Template 1',
@@ -153,10 +153,11 @@ if (!class_exists('WRCPT_Process')) {
 									</thead><?php
 									foreach ($table_lists as $key => $list) {
 										$list = isset($list) ? sanitize_text_field($list) : '';
-										$list_item = ucwords(str_replace('_', ' ', $list));
-										$package_lists = get_option($list);
-										$package_feature = get_option($list . '_feature');
-										$packageCombine = get_option($list . '_option');
+										$table_key = wrcpt_table_option_key($list);
+										$list_item = ucwords(str_replace('_', ' ', (string) preg_replace('/^wrcpt_/', '', $list)));
+										$package_lists = $table_key !== '' ? get_option($table_key) : '';
+										$package_feature = $table_key !== '' ? get_option($table_key . '_feature') : '';
+										$packageCombine = $table_key !== '' ? get_option($table_key . '_option') : '';
 										$package_item = $package_lists ? explode(', ', $package_lists) : array();
 										$packageCount = count($package_item);
 										$packageID = isset($id_lists[$key]) ? $id_lists[$key] : ($key + 1);
@@ -167,7 +168,7 @@ if (!class_exists('WRCPT_Process')) {
 										}
 										$is_enabled = (isset($packageCombine['enable']) && $packageCombine['enable'] === 'yes');
 										$row_status = $is_enabled ? 'active' : 'inactive';
-										if ($package_feature && get_option($list) && $packageCount > 0) {
+										if ($package_feature && $package_lists && $packageCount > 0) {
 											$flag = 1; ?>
 											<tbody id="wrcpt_<?php echo esc_attr($list); ?>" class="table_todo" data-status="<?php echo esc_attr($row_status); ?>">
 												<tr <?php if ($tableId % 2 == 0) { echo 'class="alt"'; } ?>>
@@ -315,6 +316,22 @@ if (!class_exists('WRCPT_Process')) {
 							if ($upcount > 0) {
 								/* translators: %d: Number of unnecessary package options that were created */
 								echo '<div id="message" class="notice-warning notice">' . wp_kses_post(sprintf(__('<strong>Alert!</strong> %d unnecessary package options have been created unintentionally! Click on <strong>Optimize Pricing Tables</strong> button to clear.', 'wrc-pricing-tables'), esc_attr($upcount))) . '</div>';
+							}
+							if ($this->get_functions->wrcpt_has_legacy_options()) {
+								?>
+								<div id="wrcpt-legacy-cleanup-bar" class="wrcpt-legacy-cleanup-bar" role="status">
+									<div class="wrcpt-legacy-cleanup-content">
+										<span class="dashicons dashicons-database-remove wrcpt-legacy-cleanup-icon" aria-hidden="true"></span>
+										<div class="wrcpt-legacy-cleanup-text">
+											<strong><?php esc_html_e('Legacy pre-2.8.1 options retained for rollback safety', 'wrc-pricing-tables'); ?></strong>
+											<span><?php esc_html_e('Your pricing tables have been safely migrated to the new wrcpt_ database format. Once you have verified everything works, you can optionally clean up the old unprefixed keys.', 'wrc-pricing-tables'); ?></span>
+										</div>
+									</div>
+									<button type="button" id="wrcpt-cleanup-legacy-btn" class="button button-secondary wrcpt-legacy-cleanup-btn">
+										<?php esc_html_e('Clean Up Legacy Data', 'wrc-pricing-tables'); ?>
+									</button>
+								</div>
+								<?php
 							}
 							?>
 						</div>

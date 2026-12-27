@@ -9,7 +9,7 @@
  *
  * Note: This class is used exclusively during plugin uninstallation (not deactivation).
  * 
- * @package WRC Pricing Tables v2.8.0 - 24 December, 2026
+ * @package WRC Pricing Tables v2.8.1 - 28 December, 2026
  * @link https://www.realwebcare.com/
  */
 
@@ -51,13 +51,17 @@ if (!class_exists('WRCPT_Deactivation')) {
          */
         public function wrcpt_plugin_deactivate_options()
         {
-            $package_table = get_option('packageTables');
+            $package_table = get_option('wrcpt_packageTables');
 
             if (isset($package_table) && $package_table != '') {
                 $pricing_tables = explode(', ', $package_table);
 
                 foreach ($pricing_tables as $list) {
-                    $package_lists = get_option($list);
+                    $table_key = wrcpt_table_option_key((string) $list);
+                    if ($table_key === '') {
+                        continue;
+                    }
+                    $package_lists = get_option($table_key);
 
                     if (isset($package_lists)) {
                         if ($package_lists) {
@@ -66,26 +70,33 @@ if (!class_exists('WRCPT_Deactivation')) {
                                 delete_option($package);
                             }
                         }
-                        delete_option($list);
+                        delete_option($table_key);
                     }
 
-                    $package_features = get_option($list . '_feature');
-                    $package_options = get_option($list . '_option');
+                    $package_features = get_option($table_key . '_feature');
+                    $package_options  = get_option($table_key . '_option');
 
                     if (isset($package_features)) {
-                        delete_option($list . '_feature');
+                        delete_option($table_key . '_feature');
                     }
                     if (isset($package_options)) {
-                        delete_option($list . '_option');
+                        delete_option($table_key . '_option');
                     }
                 }
-
-                delete_option('packageTables');
-                delete_option('packageCount');
-                delete_option('packageIDs');
-                delete_option('IDsCount');
-                delete_option('external_updates-wrc-pricing-tables');
             }
+
+            global $wpdb;
+            $like_pkg = $wpdb->esc_like('wrcpt_packageOptions') . '%';
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+            $wpdb->query($wpdb->prepare("DELETE FROM {$wpdb->options} WHERE option_name LIKE %s", $like_pkg));
+
+            delete_option('wrcpt_packageTables');
+            delete_option('wrcpt_packageCount');
+            delete_option('wrcpt_packageIDs');
+            delete_option('wrcpt_IDsCount');
+            delete_option('wrcpt_db_version');
+            delete_option('wrcpt_legacy_cleaned');
+            delete_option('external_updates-wrc-pricing-tables');
 
             delete_option('wrcpt_activation_time');
             delete_option('wrcpt_spare_me');

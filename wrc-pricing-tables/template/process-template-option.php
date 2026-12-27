@@ -4,7 +4,7 @@
  * 
  * Handles AJAX actions for activating and setting up pricing table templates with default options.
  * 
- * @package WRC Pricing Tables v2.8.0 - 24 December, 2026
+ * @package WRC Pricing Tables v2.8.1 - 28 December, 2026
  * @link https://www.realwebcare.com/
  */
 if (!defined('ABSPATH')) {
@@ -52,29 +52,30 @@ if (!class_exists('WRCPT_Template_Options')) {
 				// If the user does not have the required capability, terminate and display an error message.
 				wp_die(esc_html__('You do not have sufficient permissions to access this page.', 'wrc-pricing-tables'));
 			} else {
-				$package_count = get_option('packageCount');	//4
+				$package_count = get_option('wrcpt_packageCount');
 		
-				if(!isset($package_count)) {
+				if(!isset($package_count) || $package_count === false) {
 					$package_count = 1;
-					add_option('packageCount', $package_count);
+					add_option('wrcpt_packageCount', $package_count, '', false);
 				} elseif($package_count == 0) {
 					$package_count = 1;
-					update_option('packageCount', $package_count);
+					update_option('wrcpt_packageCount', $package_count, false);
 				} else {
 					$package_count = $package_count + 1;
-					update_option('packageCount', $package_count);	//8
+					update_option('wrcpt_packageCount', $package_count, false);
 				}
 		
-				$optionName = 'packageOptions' . $package_count;
-				if(!isset($package_lists)) {
+				$table_key  = wrcpt_table_option_key((string) $pricing_table);
+				$optionName = 'wrcpt_packageOptions' . $package_count;
+				if(!isset($package_lists) || $package_lists === false) {
 					$package_lists = $optionName;
-					add_option($pricing_table, $package_lists);
+					add_option($table_key, $package_lists, '', false);
 				} elseif(empty($package_lists)){
 					$package_lists = $optionName;
-					update_option($pricing_table, $package_lists);
+					update_option($table_key, $package_lists, false);
 				} else {
 					$package_lists = $package_lists . ', ' . $optionName;
-					update_option($pricing_table, $package_lists);
+					update_option($table_key, $package_lists, false);
 				}
 				return $optionName;
 			}
@@ -101,45 +102,46 @@ if (!class_exists('WRCPT_Template_Options')) {
 				wp_die(esc_html__('You do not have sufficient permissions to access this page.', 'wrc-pricing-tables'));
 			} else {
 				$template_number = isset($_POST['tempcount']) ? sanitize_text_field(wp_unslash($_POST['tempcount'])) : 1;
-				$package_table = get_option('packageTables');
+				$package_table = get_option('wrcpt_packageTables');
 				$package_id = $id_count = 1;
-				$table_lists = explode(', ', sanitize_text_field($package_table));
+				$table_lists = $package_table ? explode(', ', sanitize_text_field($package_table)) : array();
 				$count_copy = count($table_lists) + $template_number;
 				$pricing_table = 'pricing_template_' . $count_copy . wp_rand(1, 1000);
 				$pricing_table = sanitize_text_field($pricing_table);
-				$package_feature = $pricing_table . '_feature';
-				$table_option = $pricing_table . '_option';
+				$table_key = wrcpt_table_option_key($pricing_table);
+				$package_feature = $table_key . '_feature';
+				$table_option = $table_key . '_option';
 				$fn = 1;
 		
 				$template_features = array('Webspace', 'Monthly Bandwidth', 'Domain Name', 'Email Address', 'Online Support');
 				$feature_type = array('text', 'text', 'text', 'text', 'check');
 				$feature_values = array('fitem1' => array('5 GB', '15 GB', '30 GB', '50 GB'), 'fitem2' => array('50 GB', '150 GB', '300 GB', '500 GB'), 'fitem3' => array('25', '75', '150', '250'), 'fitem4' => array('50', '150', '300', '500'), 'fitem5' => array('cross', 'tick', 'tick', 'tick'), 'tip1' => array('', 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Proin condimentum elit et ipsum tempus, at ultricies odio effic', '', ''), 'tip2' => array('Lorem ipsum dolor sit amet, consectetur adipiscing elit. Proin condimentum elit et ipsum tempus, at ultricies odio effic', '', '', 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Proin condimentum elit et ipsum tempus, at ultricies odio effic'), 'tip3' => array('', '', 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Proin condimentum elit et ipsum tempus, at ultricies odio effic', ''), 'tip4' => array('', '', 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Proin condimentum elit et ipsum tempus, at ultricies odio effic', 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Proin condimentum elit et ipsum tempus, at ultricies odio effic'), 'tip5' => array('', '', '', 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Proin condimentum elit et ipsum tempus, at ultricies odio effic'));
 		
-				if (!isset($package_table)) {
-					add_option('packageTables', $pricing_table);
-					add_option('packageIDs', $package_id);
-					add_option('IDsCount', $id_count);
+				if (!isset($package_table) || $package_table === false) {
+					add_option('wrcpt_packageTables', $pricing_table, '', false);
+					add_option('wrcpt_packageIDs', $package_id, '', false);
+					add_option('wrcpt_IDsCount', $id_count, '', false);
 				} elseif (empty($package_table)) {
-					update_option('packageTables', $pricing_table);
-					update_option('packageIDs', $package_id);
-					update_option('IDsCount', $id_count);
+					update_option('wrcpt_packageTables', $pricing_table, false);
+					update_option('wrcpt_packageIDs', $package_id, false);
+					update_option('wrcpt_IDsCount', $id_count, false);
 				} else {
 					if (in_array($pricing_table, $table_lists)) {
 						$new_pricing_table = 'another_' . $pricing_table;
 						$pricing_table_lists = $package_table . ', ' . $new_pricing_table;
-						update_option('packageTables', $pricing_table_lists);
+						update_option('wrcpt_packageTables', $pricing_table_lists, false);
 					} else {
 						$pricing_table_lists = $package_table . ', ' . $pricing_table;
-						update_option('packageTables', $pricing_table_lists);
+						update_option('wrcpt_packageTables', $pricing_table_lists, false);
 					}
-					$package_id = get_option('packageIDs');
-					$id_count = get_option('IDsCount') + 1;
+					$package_id = get_option('wrcpt_packageIDs');
+					$id_count = get_option('wrcpt_IDsCount') + 1;
 					$pricing_table_ids = $package_id . ', ' . $id_count;
-					update_option('packageIDs', $pricing_table_ids);
-					update_option('IDsCount', $id_count);
+					update_option('wrcpt_packageIDs', $pricing_table_ids, false);
+					update_option('wrcpt_IDsCount', $id_count, false);
 				}
 		
-				$package_options_check = array('cwidth' => '', 'maxcol' => '4', 'colgap' => '1', 'capwidth' => '18.73', 'ctsize' => '', 'cftsize' => '', 'tbody' => '', 'tsize' => '', 'pbody' => '', 'psbig' => '', 'pssmall' => '', 'ftbody' => '', 'ftsize' => '', 'btbody' => '', 'bwidth' => '', 'bheight' => '', 'btsize' => '', 'rtsize' => '', 'ttwidth' => '150px', 'ftdir' => 'left', 'enable' => 'yes', 'ftcap' => 'no', 'autocol' => 'yes', 'encol' => 'yes', 'colshad' => 'yes', 'dscol' => 'no', 'ttgrd' => 'no', 'purgt' => 'no', 'entips' => 'yes', 'enribs' => 'yes', 'nltab' => 'no', 'tick' => 'tick-2', 'cross' => 'cross-2');
+				$package_options_check = array('cwidth' => '', 'maxcol' => '4', 'colgap' => '1', 'capwidth' => '18.73', 'ctsize' => '', 'cftsize' => '', 'tbody' => '', 'tsize' => '', 'pbody' => '', 'psbig' => '', 'pssmall' => '', 'ftbody' => '', 'ftsize' => '', 'btbody' => '', 'bwidth' => '', 'bheight' => '', 'btsize' => '', 'rtsize' => '', 'ttwidth' => '150px', 'ftdir' => 'left', 'enable' => 'yes', 'ftcap' => 'no', 'autocol' => 'yes', 'encol' => 'yes', 'colshad' => 'yes', 'dscol' => 'no', 'ttgrd' => 'no', 'purgt' => 'no', 'entips' => 'yes', 'enribs' => 'yes', 'nltab' => 'no', 'tick' => 'tick-2', 'cross' => 'cross-2', 'tpl_source' => 'free');
 				$package_details_texts = array('spack' => array('no', 'no', 'no', 'no'), 'pdisp' => array('show', 'show', 'show', 'show'), 'type' => array('Starter', 'Professional', 'Business', 'Premier'), 'tdesc' => array('', '', '', ''), 'price' => array('9', '24', '39', '54'), 'cent' => array('', '', '', ''), 'unit' => array('$', '$', '$', '$'), 'plan' => array('month', 'month', 'month', 'month'), 'pdesc' => array('', '', '', ''), 'btext' => array('Sign Up', 'Sign Up', 'Sign Up', 'Sign Up'), 'blink' => array('#', '#', '#', '#'), 'rtext' => array('', '', 'NEW', ''));
 		
 				if ($template_number == 1) {
@@ -265,18 +267,18 @@ if (!class_exists('WRCPT_Template_Options')) {
 						$fn++;
 					}
 				}
-				add_option($package_feature, $feature_name);
+				add_option($package_feature, $feature_name, '', false);
 				/* Generating Package Options */
 				foreach ($package_options as $key => $option) {
 					$optionValue[$key] = sanitize_text_field($option);
 				}
-				add_option($table_option, $optionValue);
+				add_option($table_option, $optionValue, '', false);
 				/* Generating Package Lists */
 				for ($pn = 0; $pn < 4; $pn++) {
-					$package_lists = get_option($pricing_table);
+					$package_lists = get_option($table_key);
 					$optionName = $this->wrcpt_update_pricing_table($pricing_table, $package_lists);
-					$package_count = get_option('packageCount');
-					$new_package_lists = get_option($pricing_table);
+					$package_count = get_option('wrcpt_packageCount');
+					$new_package_lists = get_option($table_key);
 					$packageOptions = explode(', ', $new_package_lists);
 					$list_count = count($packageOptions);
 					foreach ($package_details as $pkey => $value) {
@@ -287,7 +289,7 @@ if (!class_exists('WRCPT_Template_Options')) {
 					}
 					$package_details_top = array('pid' => $package_count, 'order' => $list_count);
 					$mergePackages = array_merge($package_details_top, $packageOptions_text, $featureValues_text);
-					add_option($optionName, $mergePackages);
+					add_option($optionName, $mergePackages, '', false);
 				}
 				wp_send_json_success();
 			}
@@ -316,9 +318,10 @@ if (!class_exists('WRCPT_Template_Options')) {
 			} else {
 				$template = isset($_POST['template']) ? sanitize_text_field(wp_unslash($_POST['template'])) : 'temp1';
 				$table_name = isset($_POST['packtable']) ? sanitize_text_field(wp_unslash($_POST['packtable'])) : '';
-				$option_name = $table_name . '_option';
+				$table_key = wrcpt_table_option_key($table_name);
+				$option_name = $table_key . '_option';
 				$table_option = get_option($option_name);
-				$package_lists = get_option($table_name);
+				$package_lists = get_option($table_key);
 				$packageOptions = explode(', ', sanitize_text_field($package_lists));
 				if ($template == 'temp1') {
 					$package_options = array('templ' => 'temp1', 'cscolor' => '#cccccc', 'cshcolor' => '#333333');
@@ -401,6 +404,7 @@ if (!class_exists('WRCPT_Template_Options')) {
 					$mergePackages = array_merge($package_value, $packageValues_text);
 					update_option($option, $mergePackages);
 				}
+				$package_options['tpl_source'] = 'free';
 				$mergeOptions = array_merge($table_option, $package_options);
 				update_option($option_name, $mergeOptions);
 				wp_send_json_success();

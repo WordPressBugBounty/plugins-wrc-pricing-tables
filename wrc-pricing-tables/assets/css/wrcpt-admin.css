@@ -1,5 +1,5 @@
 /*!
- * WRC Pricing Tables v2.8.0 - 24 December, 2026
+ * WRC Pricing Tables v2.8.1 - 28 December, 2026
  * by @realwebcare - https://www.realwebcare.com
  */
 .wrap .wrcpt-clear {
@@ -4350,5 +4350,77 @@ body.wrcpt-modal-open {
 
     .wrcpt-guide .wrcpt-guide-pro-list {
         grid-template-columns: 1fr;
+    }
+}
+
+/* Optional one-time legacy pre-2.8.1 options cleanup notice bar */
+.wrcpt-legacy-cleanup-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    float: left;
+    gap: 16px;
+    margin-top: 16px;
+    padding: 14px 18px;
+    background: #fffbeb;
+    border: 1px solid #fcd34d;
+    border-left: 4px solid #d97706;
+    border-radius: 8px;
+    clear: both;
+}
+
+.wrcpt-legacy-cleanup-content {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    min-width: 0;
+}
+
+.wrcpt-legacy-cleanup-icon {
+    color: #d97706;
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+    margin-top: 2px;
+    flex-shrink: 0;
+}
+
+.wrcpt-legacy-cleanup-text {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    font-size: 13px;
+    line-height: 1.45;
+    color: #78350f;
+}
+
+.wrcpt-legacy-cleanup-text strong {
+    color: #451a03;
+    font-size: 13.5px;
+}
+
+.wrcpt-legacy-cleanup-btn.button {
+    flex-shrink: 0;
+    border-color: #d97706;
+    color: #92400e;
+    background: #ffffff;
+    border-radius: 6px;
+    padding: 5px 14px;
+    height: auto;
+    line-height: 1.5;
+    font-weight: 600;
+}
+
+.wrcpt-legacy-cleanup-btn.button:hover,
+.wrcpt-legacy-cleanup-btn.button:focus {
+    background: #fef3c7;
+    border-color: #b45309;
+    color: #78350f;
+}
+
+@media only screen and (max-width: 768px) {
+    .wrcpt-legacy-cleanup-bar {
+        flex-direction: column;
+        align-items: flex-start;
     }
 }

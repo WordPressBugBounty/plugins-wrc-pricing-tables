@@ -1,5 +1,5 @@
 /*!
- * WRC Pricing Tables v2.8.0 - 24 December, 2026
+ * WRC Pricing Tables v2.8.1 - 28 December, 2026
  * by @realwebcare - https://www.realwebcare.com
  */
 jQuery(document).ready(function ($) {
@@ -1511,3 +1511,82 @@ function wrcpttemplate(ptable, temp) {
 		}
 	);
 }
+
+/* Optional one-time legacy pre-2.8.1 database cleanup */
+jQuery(document).on('click', '#wrcpt-cleanup-legacy-btn', function (e) {
+	e.preventDefault();
+	var $btn = jQuery(this);
+	if ($btn.prop('disabled')) {
+		return;
+	}
+
+	var confirmTitle = (typeof wrcptajax !== 'undefined' && wrcptajax.legacy_cleanup_title)
+		? wrcptajax.legacy_cleanup_title
+		: 'Clean Up Legacy Pre-2.8.1 Options?';
+	var confirmMsg = (typeof wrcptajax !== 'undefined' && wrcptajax.legacy_cleanup_msg)
+		? wrcptajax.legacy_cleanup_msg
+		: 'This will permanently remove the old unprefixed database keys. Your current migrated pricing tables will continue working normally, but rolling back to v2.8.0 or older will no longer be possible after cleanup.';
+	var confirmBtn = (typeof wrcptajax !== 'undefined' && wrcptajax.legacy_cleanup_btn)
+		? wrcptajax.legacy_cleanup_btn
+		: 'Yes, Clean Up Legacy Data';
+	var loadingMsg = (typeof wrcptajax !== 'undefined' && wrcptajax.legacy_cleanup_loading)
+		? wrcptajax.legacy_cleanup_loading
+		: 'Cleaning up legacy options. Please wait...';
+	var successMsg = (typeof wrcptajax !== 'undefined' && wrcptajax.legacy_cleanup_success)
+		? wrcptajax.legacy_cleanup_success
+		: 'Legacy options cleaned up successfully.';
+
+	wrcptConfirm(
+		confirmMsg,
+		function () {
+			$btn.prop('disabled', true);
+			wrcptShowStatusModal(loadingMsg, 'loading');
+
+			jQuery.ajax({
+				type: 'POST',
+				url: wrcptajax.ajaxurl,
+				data: {
+					action: 'wrcpt_cleanup_legacy_options',
+					nonce: wrcptajax.nonce
+				},
+				success: function (response) {
+					if (response && response.success) {
+						var msg = (response.data && response.data.message) ? response.data.message : successMsg;
+						wrcptShowStatusModal(msg, 'success');
+						setTimeout(function () {
+							wrcptHideStatusModal(function () {
+								jQuery('#wrcpt-legacy-cleanup-bar').slideUp(220, function () {
+									jQuery(this).remove();
+								});
+								if (typeof wrcptShowToast === 'function') {
+									wrcptShowToast(msg, 'success');
+								}
+							});
+						}, 900);
+					} else {
+						$btn.prop('disabled', false);
+						var errMsg = (response && response.data && response.data.message) ? response.data.message : wrcptajax.error_message;
+						wrcptHideStatusModal(function () {
+							if (typeof wrcptShowToast === 'function') {
+								wrcptShowToast(errMsg, 'error');
+							}
+						});
+					}
+				},
+				error: function () {
+					$btn.prop('disabled', false);
+					wrcptHideStatusModal(function () {
+						if (typeof wrcptShowToast === 'function') {
+							wrcptShowToast(wrcptajax.error_message, 'error');
+						}
+					});
+				}
+			});
+		},
+		{
+			title: confirmTitle,
+			type: 'warning',
+			confirmText: confirmBtn
+		}
+	);
+});

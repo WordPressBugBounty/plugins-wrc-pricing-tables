@@ -3,7 +3,7 @@ Contributors: realwebcare
 Tags: pricing table, comparison table, responsive pricing table, elementor, gutenberg
 Requires at least: 5.2
 Tested up to: 7.2
-Stable tag: 2.8.0
+Stable tag: 2.8.1
 Requires PHP: 7.4
 Donate link: https://item.realwebcare.com/checkout/buy/d18dfcb8-ea0d-40f6-ac66-c495d7c45f86
 License: GPLv2 or later
@@ -157,11 +157,21 @@ By default, columns size automatically to stay 100% responsive across screen siz
 You can report security bugs through the Patchstack Vulnerability Disclosure Program. The Patchstack team helps validate, triage, and handle security vulnerabilities. [Report a security vulnerability.](https://patchstack.com/database/vdp/wrc-pricing-tables)
 
 == Upgrade Notice ==
+= 2.8.1 =
+Version 2.8.1 moves all database options to the wrcpt_ prefix via silent migration, preserves all 21 Free templates when upgrading to Ultimate, reduces autoloaded option size, and fixes duplicate table column overlap. Your existing tables stay safe.
+
 = 2.8.0 =
 This major update adds Elementor widget and Gutenberg block support, Bulk Delete, a modern Edit Features modal, important security fixes, and full WordPress 7.2 compatibility. Please back up your site before updating.
 
 
 == Changelog ==
+
+= 2.8.1 (28 December, 2026) =
+* `New:` Added a unified **wrcpt_** prefix to all database options with a silent automatic migration.
+* `New:` Added an optional one-time Legacy Data Cleanup tool on the Pricing Tables page.
+* `Improved:` Added template tracking so all 21 Free templates stay intact when upgrading to **WRC Pricing Tables Ultimate**.
+* `Improved:` Disabled autoload on table and column options to keep WordPress memory usage low.
+* `Fixed:` Fixed column width conflicts when the same pricing table appears multiple times on one page.
 
 = 2.8.0 (24 December, 2026) =
 * `Elementor & Gutenberg:` Added an Elementor widget and a Gutenberg block (Block API v3) with a table selector and per-instance layout overrides.

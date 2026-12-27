@@ -14,7 +14,7 @@
  *
  * Including other pages to make the plugin workable.
  * 
- * @package WRC Pricing Tables v2.8.0 - 24 December, 2026
+ * @package WRC Pricing Tables v2.8.1 - 28 December, 2026
  * @link https://www.realwebcare.com/
  */
 

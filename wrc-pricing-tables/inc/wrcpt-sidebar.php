@@ -2,7 +2,7 @@
 /**
  * WRC Pricing Tables – Admin Sidebar
  *
- * @package WRC Pricing Tables v2.8.0 - 24 December, 2026
+ * @package WRC Pricing Tables v2.8.1 - 28 December, 2026
  * @link https://www.realwebcare.com/
  */
 
@@ -94,14 +94,14 @@ if (!class_exists('WRCPT_Admin_Sidebar')) {
                     </div>
 
                     <ul class="wrcptusage-list">
-                        <li><?php esc_html_e('60+ templates to create pricing table instantly.', 'wrc-pricing-tables'); ?></li>
-                        <li><?php esc_html_e('Feature Categorization.', 'wrc-pricing-tables'); ?></li>
-                        <li><?php esc_html_e('Set image as background image.', 'wrc-pricing-tables'); ?></li>
-                        <li><?php esc_html_e('Set price section at the bottom.', 'wrc-pricing-tables'); ?></li>
-                        <li><?php esc_html_e('Set button at the top.', 'wrc-pricing-tables'); ?></li>
-                        <li><?php esc_html_e('Display prices in a circle.', 'wrc-pricing-tables'); ?></li>
-                        <li><?php esc_html_e('Set up to 4 custom pricing toggles effortlessly.', 'wrc-pricing-tables'); ?></li>
-                        <li><?php esc_html_e('Enable HTML code in feature area.', 'wrc-pricing-tables'); ?></li>
+                        <li><?php esc_html_e('70 ready-made Pro templates with instant switching.', 'wrc-pricing-tables'); ?></li>
+                        <li><?php esc_html_e('Up to 4 pricing toggles for billing or currencies.', 'wrc-pricing-tables'); ?></li>
+                        <li><?php esc_html_e('PayPal Buy Now buttons and dual CTA buttons.', 'wrc-pricing-tables'); ?></li>
+                        <li><?php esc_html_e('Group features under clear category headings.', 'wrc-pricing-tables'); ?></li>
+                        <li><?php esc_html_e('Column images, backgrounds, and YouTube videos.', 'wrc-pricing-tables'); ?></li>
+                        <li><?php esc_html_e('Circle prices, star ratings, and custom HTML.', 'wrc-pricing-tables'); ?></li>
+                        <li><?php esc_html_e('One-click table duplicate and JSON export/import.', 'wrc-pricing-tables'); ?></li>
+                        <li><?php esc_html_e('Built-in Custom CSS editor and asset minification.', 'wrc-pricing-tables'); ?></li>
                     </ul>
 
                     <a href="<?php echo esc_url('https://www.realwebcare.com/demo/?product_id=wrc-pricing-tables-ultimate'); ?>" target="_blank" rel="noopener">

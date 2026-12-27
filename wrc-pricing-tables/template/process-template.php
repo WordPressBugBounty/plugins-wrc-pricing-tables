@@ -4,7 +4,7 @@
  * 
  * Renders the "Pricing Table Templates" admin screen with template previews and activation buttons.
  * 
- * @package WRC Pricing Tables v2.8.0 - 24 December, 2026
+ * @package WRC Pricing Tables v2.8.1 - 28 December, 2026
  * @link https://www.realwebcare.com/
  */
 if (!defined('ABSPATH')) {

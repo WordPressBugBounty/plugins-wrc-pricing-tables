@@ -14,7 +14,7 @@
  * only — saving and updating feature data is handled by the
  * WRCPT_Process_Options class.
  * 
- * @package WRC Pricing Tables v2.8.0 - 24 December, 2026
+ * @package WRC Pricing Tables v2.8.1 - 28 December, 2026
  * @link https://www.realwebcare.com/
  */
 
@@ -82,8 +82,9 @@ if (!class_exists('WRCPT_Process_Features')) {
 		
 			$i = 1; $fp = 1; $package_feature = array();
 			$pricing_table = isset($_POST['packtable']) ? sanitize_text_field(wp_unslash($_POST['packtable'])) : '';
+			$table_key     = wrcpt_table_option_key($pricing_table);
 		
-			$package_feature = get_option($pricing_table . '_feature', 'default_value');
+			$package_feature = $table_key !== '' ? get_option($table_key . '_feature', 'default_value') : 'default_value';
 			$has_features    = is_array($package_feature) && !empty($package_feature);
 			$featureNum      = $has_features ? (int) (count($package_feature) / 2) : 0;
 			$is_single_row   = ($featureNum <= 1);
@@ -175,7 +176,7 @@ if (!class_exists('WRCPT_Process_Features')) {
 
 				<div class="wrcpt-feature-modal-footer">
 					<input type="hidden" name="pricing_table" value="<?php echo esc_attr($pricing_table); ?>" />
-					<input type="hidden" name="package_feature" value="<?php echo esc_attr($pricing_table . '_feature'); ?>" />
+					<input type="hidden" name="package_feature" value="<?php echo esc_attr($table_key . '_feature'); ?>" />
 					<input type="hidden" name="action" value="<?php echo esc_attr($form_action); ?>" />
 					<input type="hidden" name="nonce" value="<?php echo esc_attr($nonce); ?>" />
 					<button type="button" class="button button-secondary wrcpt-feature-modal-close"><?php esc_html_e('Close', 'wrc-pricing-tables'); ?></button>

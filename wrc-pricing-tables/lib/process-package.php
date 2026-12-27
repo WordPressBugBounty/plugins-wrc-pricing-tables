@@ -6,7 +6,7 @@
  * Also coloring the table using ColorPicker and
  * configuring the table from pricing table settings.
  * 
- * @package WRC Pricing Tables v2.8.0 - 24 December, 2026
+ * @package WRC Pricing Tables v2.8.1 - 28 December, 2026
  * @link https://www.realwebcare.com/
  */
 
@@ -86,12 +86,13 @@ if (!class_exists('WRCPT_Process_Columns')) {
 				$f_value = '';
 				$f_tips = '';
 				$pricing_table = isset($_POST['packtable']) ? sanitize_text_field(wp_unslash($_POST['packtable'])) : '';
-				$pricing_table_name = ucwords(str_replace('_', ' ', $pricing_table));
-				$package_feature = get_option($pricing_table . '_feature');
-				$packageCombine = get_option($pricing_table . '_option');
-				$package_lists = get_option($pricing_table);
-				$packageOptions = explode(', ', $package_lists);
-				$packageItem = get_option($packageOptions[0]);
+				$table_key = wrcpt_table_option_key($pricing_table);
+				$pricing_table_name = ucwords(str_replace('_', ' ', (string) preg_replace('/^wrcpt_/', '', $pricing_table)));
+				$package_feature = $table_key !== '' ? get_option($table_key . '_feature') : array();
+				$packageCombine = $table_key !== '' ? get_option($table_key . '_option') : array();
+				$package_lists = $table_key !== '' ? (string) get_option($table_key, '') : '';
+				$packageOptions = $package_lists !== '' ? explode(', ', $package_lists) : array();
+				$packageItem = !empty($packageOptions) ? get_option($packageOptions[0]) : array();
 				$featureNum = is_array($package_feature) ? count($package_feature) / 2 : 0;
 				$template = isset($packageCombine['templ']) ? sanitize_text_field($packageCombine['templ']) : 'temp0';
 				$checkValue = uniqid('yes'); ?>

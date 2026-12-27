@@ -43,8 +43,8 @@ if (!class_exists('WRCPT_Integrations_Helper')) {
 		 * @return array<int, string> Map of table ID => "Table Name (ID: X)".
 		 */
 		public static function get_tables_for_selector(): array {
-			$raw_tables = (string) get_option('packageTables', '');
-			$raw_ids    = (string) get_option('packageIDs', '');
+			$raw_tables = (string) get_option('wrcpt_packageTables', '');
+			$raw_ids    = (string) get_option('wrcpt_packageIDs', '');
 
 			if ($raw_tables === '' || $raw_ids === '') {
 				return array();
@@ -58,7 +58,8 @@ if (!class_exists('WRCPT_Integrations_Helper')) {
 				$table_id = absint($id);
 				if ($table_id > 0 && isset($tables[$index]) && $tables[$index] !== '') {
 					$slug               = sanitize_text_field($tables[$index]);
-					$name               = ucwords(str_replace('_', ' ', $slug));
+					$display_slug       = (string) preg_replace('/^wrcpt_/', '', $slug);
+					$name               = ucwords(str_replace('_', ' ', $display_slug));
 					$options[$table_id] = sprintf(
 						/* translators: 1: Table name, 2: Table ID */
 						__('%1$s (ID: %2$d)', 'wrc-pricing-tables'),

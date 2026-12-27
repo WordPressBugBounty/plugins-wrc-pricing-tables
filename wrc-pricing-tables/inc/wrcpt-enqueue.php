@@ -7,7 +7,7 @@
  *
  * @param string $plugin The execution key for the WRC Pricing Tables plugin.
  *
- * @package WRC Pricing Tables v2.8.0 - 24 December, 2026
+ * @package WRC Pricing Tables v2.8.1 - 28 December, 2026
  * @link https://www.realwebcare.com/
  */
 if (!defined('ABSPATH')) {
@@ -114,6 +114,11 @@ if (!class_exists('WRCPT_Enqueue')) {
                 'regen_success' => __('Shortcodes regenerated successfully! Reloading...', 'wrc-pricing-tables'),
                 'opt_message' => __('Optimizing your pricing tables. Please wait...', 'wrc-pricing-tables'),
                 'opt_success' => __('All pricing tables optimized successfully! Reloading...', 'wrc-pricing-tables'),
+                'legacy_cleanup_title' => __('Clean Up Legacy Pre-2.8.1 Options?', 'wrc-pricing-tables'),
+                'legacy_cleanup_msg' => __('This will permanently remove the old unprefixed database keys left over from pre-2.8.1 versions. Your current migrated pricing tables will continue working normally, but rolling back to v2.8.0 or older will no longer be possible after cleanup.', 'wrc-pricing-tables'),
+                'legacy_cleanup_btn' => __('Yes, Clean Up Legacy Data', 'wrc-pricing-tables'),
+                'legacy_cleanup_loading' => __('Cleaning up legacy options. Please wait...', 'wrc-pricing-tables'),
+                'legacy_cleanup_success' => __('Legacy pre-2.8.1 options have been cleaned up successfully.', 'wrc-pricing-tables'),
                 'error_message' => __('An error occurred. Please try again.', 'wrc-pricing-tables'),
                 'main_menu_url' => admin_url('admin.php?page=wrcpt-menu'), // Add the main menu URL,
             ));

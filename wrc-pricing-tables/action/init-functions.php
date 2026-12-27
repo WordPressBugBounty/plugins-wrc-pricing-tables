@@ -9,11 +9,15 @@
  * It's important to understand the role of each function before making any modifications,
  * as they collectively ensure a smooth and error-free activation process.
  *
- * @package WRC Pricing Tables v2.8.0 - 24 December, 2026
+ * @package WRC Pricing Tables v2.8.1 - 28 December, 2026
  * @link https://www.realwebcare.com/
  */
 if (!defined('ABSPATH')) {
     exit; // Exit if accessed directly
+}
+
+if (!defined('WRCPT_DB_SCHEMA_VERSION')) {
+    define('WRCPT_DB_SCHEMA_VERSION', 2);
 }
 
 if (!class_exists('WRCPT_Init_Functions')) {
@@ -23,6 +27,10 @@ if (!class_exists('WRCPT_Init_Functions')) {
 
         public function __construct()
         {
+            /* One-time silent copy-only DB prefix migration */
+            add_action('init', array($this, 'wrcpt_maybe_migrate_db'), 2);
+            add_action('upgrader_process_complete', array($this, 'wrcpt_on_upgrader_complete'), 10, 2);
+
             /* Internationalization */
             add_action('init', array($this, 'wrcpt_textdomain'));
 
@@ -227,6 +235,161 @@ if (!class_exists('WRCPT_Init_Functions')) {
         }
 
 		/**
+		 * Trigger silent DB migration right after WordPress updates this plugin.
+		 *
+		 * @param object               $upgrader Upgrader instance.
+		 * @param array<string, mixed> $options  Upgrade details.
+		 * @return void
+		 */
+		public function wrcpt_on_upgrader_complete($upgrader, $options): void {
+			if (!is_array($options) || empty($options['action']) || $options['action'] !== 'update') {
+				return;
+			}
+			if (empty($options['type']) || $options['type'] !== 'plugin') {
+				return;
+			}
+			$plugin_basename = plugin_basename(WRCPT_AUF);
+			$updated_plugins = isset($options['plugins']) && is_array($options['plugins']) ? $options['plugins'] : array();
+			if (in_array($plugin_basename, $updated_plugins, true)) {
+				$this->wrcpt_maybe_migrate_db();
+			}
+		}
+
+		/**
+		 * One-time, silent, strictly copy-only migration from legacy unprefixed
+		 * wp_options keys to the unified wrcpt_ schema (schema version 2).
+		 *
+		 * Never deletes legacy keys during migration so rollback to v2.8.0 stays safe.
+		 *
+		 * @return void
+		 */
+		public function wrcpt_maybe_migrate_db(): void {
+			if ((int) get_option('wrcpt_db_version', 0) >= WRCPT_DB_SCHEMA_VERSION) {
+				return;
+			}
+
+			if (get_transient('wrcpt_db_migrating_lock') !== false) {
+				return;
+			}
+			set_transient('wrcpt_db_migrating_lock', 1, 60);
+
+			try {
+				$top_level_map = array(
+					'packageTables' => 'wrcpt_packageTables',
+					'packageIDs'    => 'wrcpt_packageIDs',
+					'packageCount'  => 'wrcpt_packageCount',
+					'IDsCount'      => 'wrcpt_IDsCount',
+				);
+
+				foreach ($top_level_map as $legacy_opt => $new_opt) {
+					if (get_option($new_opt, false) === false) {
+						$legacy_val = get_option($legacy_opt, false);
+						if ($legacy_val !== false) {
+							add_option($new_opt, $legacy_val, '', false);
+						}
+					}
+				}
+
+				$raw_tables = (string) get_option('wrcpt_packageTables', '');
+				if ($raw_tables !== '') {
+					$table_lists = array_filter(array_map('trim', explode(', ', $raw_tables)));
+					foreach ($table_lists as $slug) {
+						$clean_slug = sanitize_text_field($slug);
+						$new_key    = wrcpt_table_option_key($clean_slug);
+						$legacy_key = (string) preg_replace('/^wrcpt_/', '', $clean_slug);
+
+						if ($new_key === '' || $legacy_key === '' || $new_key === $legacy_key) {
+							continue;
+						}
+
+						// 1. Copy table column list (<slug> -> wrcpt_<slug>) and referenced columns.
+						if (get_option($new_key, false) === false) {
+							$legacy_cols = get_option($legacy_key, false);
+							if (is_string($legacy_cols) && $legacy_cols !== '') {
+								$col_items     = array_filter(array_map('trim', explode(', ', $legacy_cols)));
+								$migrated_cols = array();
+								foreach ($col_items as $col_opt) {
+									if (strpos($col_opt, 'wrcpt_packageOptions') === 0) {
+										$migrated_cols[] = $col_opt;
+									} elseif (preg_match('/^packageOptions([0-9]+)$/', $col_opt, $m)) {
+										$target_col = 'wrcpt_packageOptions' . $m[1];
+										if (get_option($target_col, false) === false) {
+											$legacy_col_val = get_option($col_opt, false);
+											if ($legacy_col_val !== false) {
+												add_option($target_col, $legacy_col_val, '', false);
+											}
+										}
+										$migrated_cols[] = $target_col;
+									} else {
+										$migrated_cols[] = $col_opt;
+									}
+								}
+								add_option($new_key, implode(', ', $migrated_cols), '', false);
+							}
+						}
+
+						// 2. Copy table features (<slug>_feature -> wrcpt_<slug>_feature).
+						if (get_option($new_key . '_feature', false) === false) {
+							$legacy_feat = get_option($legacy_key . '_feature', false);
+							if ($legacy_feat !== false) {
+								add_option($new_key . '_feature', $legacy_feat, '', false);
+							}
+						}
+
+						// 3. Copy table settings (<slug>_option -> wrcpt_<slug>_option).
+						if (get_option($new_key . '_option', false) === false) {
+							$legacy_opt = get_option($legacy_key . '_option', false);
+							if ($legacy_opt !== false) {
+								add_option($new_key . '_option', $legacy_opt, '', false);
+							}
+						}
+					}
+				}
+
+				update_option('wrcpt_db_version', WRCPT_DB_SCHEMA_VERSION, true);
+			} finally {
+				delete_transient('wrcpt_db_migrating_lock');
+			}
+		}
+
+		/**
+		 * Check whether legacy pre-2.8.1 unprefixed options still exist in wp_options.
+		 * Returns false immediately on fresh installs or after legacy cleanup completes.
+		 *
+		 * @return bool
+		 */
+		public function wrcpt_has_legacy_options(): bool {
+			if (get_option('wrcpt_legacy_cleaned', '') === 'yes') {
+				return false;
+			}
+			if ((int) get_option('wrcpt_db_version', 0) < WRCPT_DB_SCHEMA_VERSION) {
+				return false;
+			}
+
+			foreach (array('packageTables', 'packageIDs', 'packageCount', 'IDsCount') as $legacy_key) {
+				if (get_option($legacy_key, false) !== false) {
+					return true;
+				}
+			}
+
+			global $wpdb;
+			$like = $wpdb->esc_like('packageOptions') . '%';
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			$legacy_cols = $wpdb->get_col(
+				$wpdb->prepare("SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE %s LIMIT 20", $like)
+			);
+			if (is_array($legacy_cols)) {
+				foreach ($legacy_cols as $opt_name) {
+					if (preg_match('/^packageOptions[0-9]+$/', (string) $opt_name)) {
+						return true;
+					}
+				}
+			}
+
+			return false;
+		}
+
+		/**
 		 * Find how many tables are plublished
 		 * @param mixed $table_lists
 		 */
@@ -238,7 +401,7 @@ if (!class_exists('WRCPT_Init_Functions')) {
 			} else {
 				$count = 0;
 				foreach($table_lists as $key => $list) {
-					$packageCombine = get_option($list.'_option');
+					$packageCombine = get_option(wrcpt_table_option_key((string) $list) . '_option');
 					if(isset($packageCombine['enable']) && $packageCombine['enable'] == 'yes') {
 						$count++;
 					}
@@ -256,19 +419,19 @@ if (!class_exists('WRCPT_Init_Functions')) {
 			}
 
 			global $wpdb;
-			$package_table      = (string) get_option('packageTables', '');
+			$package_table      = (string) get_option('wrcpt_packageTables', '');
 			$table_lists        = $package_table !== '' ? array_filter(array_map('trim', explode(', ', $package_table))) : array();
 			$total_table_options = array();
 			$pcount             = 0;
 
 			foreach ($table_lists as $table) {
-				$table_options = (string) get_option($table, '');
+				$table_options = (string) get_option(wrcpt_table_option_key($table), '');
 				if ($table_options !== '') {
 					$total_table_options = array_merge($total_table_options, array_filter(array_map('trim', explode(', ', $table_options))));
 				}
 			}
 
-			$like = $wpdb->esc_like('packageOptions') . '%';
+			$like = $wpdb->esc_like('wrcpt_packageOptions') . '%';
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 			$option_names = $wpdb->get_col(
 				$wpdb->prepare("SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE %s", $like)
@@ -276,7 +439,7 @@ if (!class_exists('WRCPT_Init_Functions')) {
 
 			if (is_array($option_names)) {
 				foreach ($option_names as $package_option) {
-					if (!in_array($package_option, $total_table_options, true)) {
+					if (preg_match('/^wrcpt_packageOptions[0-9]+$/', (string) $package_option) && !in_array($package_option, $total_table_options, true)) {
 						delete_option($package_option);
 						$pcount++;
 					}
@@ -295,19 +458,19 @@ if (!class_exists('WRCPT_Init_Functions')) {
 			}
 
 			global $wpdb;
-			$package_table       = (string) get_option('packageTables', '');
+			$package_table       = (string) get_option('wrcpt_packageTables', '');
 			$table_lists         = $package_table !== '' ? array_filter(array_map('trim', explode(', ', $package_table))) : array();
 			$total_table_options = array();
 			$upcount             = 0;
 
 			foreach ($table_lists as $table) {
-				$table_options = (string) get_option($table, '');
+				$table_options = (string) get_option(wrcpt_table_option_key($table), '');
 				if ($table_options !== '') {
 					$total_table_options = array_merge($total_table_options, array_filter(array_map('trim', explode(', ', $table_options))));
 				}
 			}
 
-			$like = $wpdb->esc_like('packageOptions') . '%';
+			$like = $wpdb->esc_like('wrcpt_packageOptions') . '%';
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 			$option_names = $wpdb->get_col(
 				$wpdb->prepare("SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE %s", $like)
@@ -315,7 +478,7 @@ if (!class_exists('WRCPT_Init_Functions')) {
 
 			if (is_array($option_names)) {
 				foreach ($option_names as $package_option) {
-					if (!in_array($package_option, $total_table_options, true)) {
+					if (preg_match('/^wrcpt_packageOptions[0-9]+$/', (string) $package_option) && !in_array($package_option, $total_table_options, true)) {
 						$upcount++;
 					}
 				}
@@ -324,6 +487,23 @@ if (!class_exists('WRCPT_Init_Functions')) {
 			return $upcount;
 		}
     }
+}
+
+if (!function_exists('wrcpt_table_option_key')) {
+	/**
+	 * Return the isolated wp_options key for a WRC Pricing Tables table slug,
+	 * strictly guarding against wrcpt_wrcpt_ double-prefixing.
+	 *
+	 * @param string $slug Raw or already-prefixed table slug.
+	 * @return string
+	 */
+	function wrcpt_table_option_key(string $slug): string {
+		$slug = trim($slug);
+		if ($slug === '') {
+			return '';
+		}
+		return (strpos($slug, 'wrcpt_') === 0) ? $slug : 'wrcpt_' . $slug;
+	}
 }
 
 WRCPT_Init_Functions::get_instances();

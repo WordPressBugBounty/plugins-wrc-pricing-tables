@@ -6,7 +6,7 @@
  * It is responsible for fetching plugin data, checking installation status, and rendering a user-friendly
  * interface for administrators to explore and install recommended plugins.
  *
- * @package WRC Pricing Tables v2.8.0 - 24 December, 2026
+ * @package WRC Pricing Tables v2.8.1 - 28 December, 2026
  * @link https://www.realwebcare.com/
  */
 

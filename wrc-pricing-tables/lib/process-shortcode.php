@@ -9,7 +9,7 @@
  * In the tablet view, the pricing table will be divided into two columns.
  * In the mobile view, each column of the price table will be displayed below each other.
  * 
- * @package WRC Pricing Tables v2.8.0 - 24 December, 2026
+ * @package WRC Pricing Tables v2.8.1 - 28 December, 2026
  * @link https://www.realwebcare.com/
  */
 if (!defined('ABSPATH')) {
@@ -199,7 +199,7 @@ if (!class_exists('WRCPT_Process_Shortcode')) {
 <?php } ?>
 @media screen and (min-width: 1024px) {
 div#<?php echo esc_attr($tableID); ?> div.package_caption {width: <?php echo esc_attr($cap_width); ?>}
-<?php if($p_combine['ctsize']) { ?>div.wrcpt_content h3.caption {font-size: <?php echo esc_attr($p_combine['ctsize']); ?>}<?php } ?>
+<?php if($p_combine['ctsize']) { ?>div#<?php echo esc_attr($tableID); ?> h3.caption {font-size: <?php echo esc_attr($p_combine['ctsize']); ?>}<?php } ?>
 div#<?php echo esc_attr($tableID); ?> div.package_details {<?php if($p_combine['autocol'] == 'yes') { ?>width: <?php echo esc_attr($width); ?>;margin-right:<?php echo esc_attr($margin); ?>%;<?php } else { ?>width: <?php echo esc_attr($cap_width); ?>;<?php } ?>}
 div#<?php echo esc_attr($tableID); ?> div.package_details:nth-of-type(<?php echo esc_attr($maximum_column + 1); ?>n+<?php echo esc_attr($maximum_column + 1); ?>) {margin-right: 0}
 <?php if($p_combine['tbody']) { ?>div#<?php echo esc_attr($tableID); ?> div.package_caption li.pricing_table_title {height: <?php echo esc_attr($p_combine['tbody']); ?>;}<?php } ?>

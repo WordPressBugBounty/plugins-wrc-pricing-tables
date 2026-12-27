@@ -8,7 +8,7 @@
  * this file without proper understanding may lead to unexpected
  * behavior of the plugin. Make sure to proceed with caution.
  *
- * @package WRC Pricing Tables v2.8.0 - 24 December, 2026
+ * @package WRC Pricing Tables v2.8.1 - 28 December, 2026
  * @link https://www.realwebcare.com/
  */
 
@@ -51,7 +51,11 @@ if (!class_exists('WRCPT_Activation')) {
          */
         public function wrcpt_plugin_activation_values()
         {
-            $package_table = get_option('packageTables', 'default_value');
+            if (class_exists('WRCPT_Init_Functions')) {
+                WRCPT_Init_Functions::get_instances()->wrcpt_maybe_migrate_db();
+            }
+
+            $package_table = get_option('wrcpt_packageTables', 'default_value');
             $package_feature = $package_combine = $package_columns = $packageOptions = array();
 
             if ($package_table !== 'default_value') {
@@ -60,10 +64,11 @@ if (!class_exists('WRCPT_Activation')) {
                 $fn = 0;
                 foreach ($pricing_tables as $pricing_table) {
                     $pricing_table = sanitize_text_field($pricing_table);
-                    if ($pricing_table) {
-                        $package_feature = get_option($pricing_table . '_feature', 'feature_not_exists');
-                        $package_combine = get_option($pricing_table . '_option');
-                        $package_columns = get_option($pricing_table, null);
+                    $table_key     = wrcpt_table_option_key($pricing_table);
+                    if ($table_key !== '') {
+                        $package_feature = get_option($table_key . '_feature', 'feature_not_exists');
+                        $package_combine = get_option($table_key . '_option');
+                        $package_columns = get_option($table_key, null);
                         if ($package_columns !== null) {
                             // The option exists
                             $packageOptions = explode(', ', $package_columns);
@@ -82,7 +87,9 @@ if (!class_exists('WRCPT_Activation')) {
                     $final_features = array_merge($feature_name, $package_feature);
 
                     //Updating all the features
-                    update_option($pricing_table . '_feature', $final_features);
+                    if ($table_key !== '') {
+                        update_option($table_key . '_feature', $final_features, false);
+                    }
 
                     $common_options = array("templ" => '', "cwidth" => '', "maxcol" => '', "colgap" => '', "capwidth" => '', "ctsize" => '', "cftsize" => '', "tbody" => '', "tsize" => '', "pbody" => '', "psbig" => '', "pssmall" => '', "ftbody" => '', "ftsize" => '', "btbody" => '', "bwidth" => '', "bheight" => '', "btsize" => '', "rtsize" => '', "ttwidth" => '', "cscolor" => '', "cshcolor" => '', "ftdir" => '', "enable" => '', "ftcap" => '', "autocol" => '', "encol" => '', "colshad" => '', "dscol" => '', "ttgrd" => '', "purgt" => '', "entips" => '', "enribs" => '', "tick" => '', "cross" => '', "nltab" => '', "subform" => '');
 
@@ -92,8 +99,23 @@ if (!class_exists('WRCPT_Activation')) {
                         $final_options = $common_options; // Set a default value
                     }
 
+                    $existing_tpl_source = (is_array($package_combine) && isset($package_combine['tpl_source']))
+                        ? sanitize_text_field((string) $package_combine['tpl_source'])
+                        : '';
+                    $has_pro_keys = is_array($package_combine) && (
+                        array_key_exists('scode', $package_combine) ||
+                        array_key_exists('markrib', $package_combine) ||
+                        array_key_exists('fstar', $package_combine)
+                    );
+
+                    if (!$has_pro_keys && !in_array($existing_tpl_source, array('pro', 'free_migrated'), true)) {
+                        $final_options['tpl_source'] = 'free';
+                    }
+
                     //Updating all the common options
-                    update_option($pricing_table . '_option', $final_options);
+                    if ($table_key !== '') {
+                        update_option($table_key . '_option', $final_options, false);
+                    }
 
                     foreach ($packageOptions as $option) {
                         $package_values = get_option($option);

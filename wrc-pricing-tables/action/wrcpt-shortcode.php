@@ -7,7 +7,7 @@
  * The shortcode allows users to customize how the pricing tables are displayed
  * and provides a seamless way to integrate the pricing table's information into posts or pages.
  *
- * @package WRC Pricing Tables v2.8.0 - 24 December, 2026
+ * @package WRC Pricing Tables v2.8.1 - 28 December, 2026
  * @link https://www.realwebcare.com/
  */
 if (!defined('ABSPATH')) {
@@ -70,8 +70,8 @@ if (!class_exists('WRCPT_Shortcode')) {
             $f_value = $f_tips = '';
             $total_feature = $flag = 0;
 
-            $pricing_table_lists = (string) get_option('packageTables', '');
-            $pricing_id_lists    = (string) get_option('packageIDs', '');
+            $pricing_table_lists = (string) get_option('wrcpt_packageTables', '');
+            $pricing_id_lists    = (string) get_option('wrcpt_packageIDs', '');
             $pricing_table_lists = $pricing_table_lists !== '' ? explode(', ', $pricing_table_lists) : array();
             $pricing_id_lists    = $pricing_id_lists !== '' ? explode(', ', $pricing_id_lists) : array();
 
@@ -84,12 +84,26 @@ if (!class_exists('WRCPT_Shortcode')) {
             } else {
                 $pricing_table = '';
             }
-            $tableID = $pricing_table ? strtolower($pricing_table) . '-' . $id : '';
+            static $instance_counts = array();
+
+            $base_id = $pricing_table ? sanitize_html_class(strtolower($pricing_table) . '-' . $id) : '';
+            if ($base_id !== '') {
+                if (!isset($instance_counts[$base_id])) {
+                    $instance_counts[$base_id] = 1;
+                    $tableID                   = $base_id;
+                } else {
+                    $instance_counts[$base_id]++;
+                    $tableID = $base_id . '-' . $instance_counts[$base_id];
+                }
+            } else {
+                $tableID = '';
+            }
 
             // Sanitize and validate $pricing_table and $tableID
 
-            $package_feature = $pricing_table ? get_option($pricing_table . '_feature') : array();
-            $packageCombine  = $pricing_table ? get_option($pricing_table . '_option') : array();
+            $table_key       = $pricing_table ? wrcpt_table_option_key($pricing_table) : '';
+            $package_feature = $table_key ? get_option($table_key . '_feature') : array();
+            $packageCombine  = $table_key ? get_option($table_key . '_option') : array();
 
             // Apply optional per-instance overrides without mutating saved DB options.
             if ($pricing_table && is_array($packageCombine) && class_exists('WRCPT_Integrations_Helper')) {
@@ -105,7 +119,7 @@ if (!class_exists('WRCPT_Shortcode')) {
                 $total_feature = count($package_feature) / 2;
             }
 
-            $package_lists  = $pricing_table ? (string) get_option($pricing_table, '') : '';
+            $package_lists  = $table_key ? (string) get_option($table_key, '') : '';
             $packageOptions = $package_lists !== '' ? explode(', ', $package_lists) : array();
             $package_count  = count($packageOptions);
 
